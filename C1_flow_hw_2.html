@@ -1,0 +1,594 @@
+<title>Flow — Homework 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,400&family=Figtree:wght@400;500;600;700&display=swap">
+
+<style>
+/* ── TOKENS ── */
+:root {
+  --olive:#2D3B22; --olive-mid:#3D5030; --olive-dk:#1E2A17; --olive-lt:#E8EDE2;
+  --gold:#C9972A; --gold-lt:#F5E8C8;
+  --bg:#F7F5F0; --card:#FFFFFF; --border:#D6D3CB;
+  --text:#1A1A17; --text-muted:#6B6860; --text-inv:#FFFFFF;
+  --ok:#2D6A4F; --ok-bg:#D8F3DC; --err:#9B2226; --err-bg:#FFE5E5;
+  --radius:14px; --radius-sm:8px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --olive:#7FA86A; --olive-mid:#5A7A4A; --olive-dk:#3D5530;
+    --olive-lt:#1E2D18; --gold:#E0B84A; --gold-lt:#3A2D10;
+    --bg:#151510; --card:#1E1E18; --border:#333328;
+    --text:#EDE8DC; --text-muted:#9A9580; --text-inv:#0E130A;
+    --ok:#74C69D; --ok-bg:#1A3A2A; --err:#E46962; --err-bg:#3A1515;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --olive:#7FA86A; --olive-mid:#5A7A4A; --olive-dk:#3D5530;
+  --olive-lt:#1E2D18; --gold:#E0B84A; --gold-lt:#3A2D10;
+  --bg:#151510; --card:#1E1E18; --border:#333328;
+  --text:#EDE8DC; --text-muted:#9A9580; --text-inv:#0E130A;
+  --ok:#74C69D; --ok-bg:#1A3A2A; --err:#E46962; --err-bg:#3A1515;
+  color-scheme: dark;
+}
+
+/* ── RESET / BASE ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Figtree', sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left,0px));
+  padding-right: max(16px, env(safe-area-inset-right,0px));
+  padding-block: 0 2.5rem;
+}
+
+/* ── HEADER ── */
+header {
+  background: linear-gradient(135deg, var(--olive-dk) 0%, var(--olive) 100%);
+  color: var(--text-inv);
+  padding: 2rem max(20px, env(safe-area-inset-left,0px));
+  position: relative;
+}
+.hw-eyebrow {
+  font-size: .7rem; letter-spacing: .12em; text-transform: uppercase;
+  opacity: .65; margin-bottom: .35rem;
+}
+.hw-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(1.5rem, 5vw, 2.1rem);
+  font-weight: 600; line-height: 1.2;
+}
+.hw-sub { font-size: .88rem; opacity: .75; margin-top: .3rem; font-style: italic; }
+.theme-toggle {
+  position: absolute; top: 1.1rem; right: 1.1rem;
+  background: rgba(255,255,255,.18); border: none;
+  border-radius: 50%; width: 34px; height: 34px;
+  cursor: pointer; font-size: 1rem; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.theme-toggle:hover { background: rgba(255,255,255,.3); }
+
+/* ── NAME BAR ── */
+.name-bar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--olive-mid); color: #fff;
+  padding: .6rem max(20px, env(safe-area-inset-left,0px));
+  display: flex; align-items: center; gap: .75rem;
+  font-size: .85rem; font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+.name-bar label { opacity: .8; white-space: nowrap; }
+.name-bar input {
+  flex: 1; max-width: 260px;
+  border: 1.5px solid rgba(255,255,255,.3); border-radius: var(--radius-sm);
+  background: rgba(255,255,255,.12); color: #fff;
+  font-family: 'Figtree', sans-serif; font-size: .85rem;
+  padding: .3rem .6rem; outline: none;
+}
+.name-bar input::placeholder { color: rgba(255,255,255,.45); }
+.name-bar input:focus { border-color: var(--gold); }
+
+/* ── PROGRESS ── */
+.prog-wrap {
+  background: var(--olive-lt); padding: .55rem max(20px, env(safe-area-inset-left,0px));
+  display: flex; align-items: center; gap: .75rem;
+}
+.prog-track { flex: 1; height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.prog-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--olive), var(--gold));
+  border-radius: 99px; transition: width .5s cubic-bezier(.4,0,.2,1);
+}
+.prog-label { font-size: .78rem; color: var(--text-muted); white-space: nowrap; }
+
+/* ── MAIN ── */
+main { max-width: 740px; margin: 0 auto; padding-top: 1.5rem; }
+
+/* ── FLIP CARDS SECTION ── */
+.fc-section { margin-bottom: 1.75rem; }
+.fc-section-lbl {
+  font-size: .72rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--text-muted);
+  margin-bottom: .75rem; padding: 0 .2rem;
+}
+.fc-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: .75rem;
+}
+.fc { height: 170px; perspective: 900px; cursor: pointer; }
+.fc-inner {
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d; transition: transform .45s;
+}
+.fc.flipped .fc-inner { transform: rotateY(180deg); }
+.fc-f, .fc-b {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border-radius: var(--radius-sm);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: .9rem .75rem;
+}
+.fc-f { background: var(--card); border: 1.5px solid var(--border); gap: .4rem; }
+.fc-def { font-size: .78rem; line-height: 1.4; color: var(--text); margin-bottom: .3rem; }
+.fc-hint { font-family: 'Fraunces', serif; font-size: .82rem; color: var(--gold); letter-spacing: .04em; }
+.fc-tap { font-size: .65rem; color: var(--text-muted); margin-top: .35rem; }
+.fc-b { transform: rotateY(180deg); color: #fff; gap: .35rem; }
+.fc-word { font-family: 'Fraunces', serif; font-size: 1rem; font-weight: 600; line-height: 1.2; }
+.fc-pron { font-size: .72rem; opacity: .75; }
+.fc-ex { font-size: .72rem; font-style: italic; opacity: .85; line-height: 1.4; }
+.fc-at .fc-b { background: linear-gradient(135deg,#1E2A17,#4A6741); }
+.fc-im .fc-b { background: linear-gradient(135deg,#1E3A55,#2A6B8A); }
+.fc-lt .fc-b { background: linear-gradient(135deg,#3A1E55,#6B4A8A); }
+.fc-mo .fc-b { background: linear-gradient(135deg,#5C3D0E,#C9821A); }
+
+/* ── EXERCISE CARD ── */
+.ex-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.5rem;
+  margin-bottom: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.ex-hd { display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; }
+.ex-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--olive); color: #fff;
+  font-size: .8rem; font-weight: 700; flex-shrink: 0;
+}
+.ex-title { font-family: 'Fraunces', serif; font-size: 1.08rem; font-weight: 600; }
+.ex-instr { font-size: .88rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.5; }
+
+/* ── GAP-FILL ── */
+.gap-list { list-style: none; display: flex; flex-direction: column; gap: .85rem; }
+.gap-item { font-size: .95rem; line-height: 1.7; }
+.gap-item .num { color: var(--gold); font-weight: 700; margin-right: .3rem; }
+.gap-inp {
+  display: inline-block;
+  font-family: 'Figtree', sans-serif; font-size: .93rem;
+  border: none; border-bottom: 2px solid var(--olive);
+  background: transparent; color: var(--text);
+  min-width: 170px; padding: .1rem .3rem;
+  outline: none; vertical-align: baseline;
+}
+.gap-inp:focus { border-color: var(--gold); }
+.gap-inp.ok { border-color: var(--ok); background: var(--ok-bg); border-radius: 4px; padding: .1rem .4rem; }
+.gap-inp.err { border-color: var(--err); background: var(--err-bg); border-radius: 4px; padding: .1rem .4rem; }
+.gap-fb { font-size: .78rem; display: inline-block; margin-left: .4rem; }
+.gap-inp.ok ~ .gap-fb { color: var(--ok); }
+.gap-inp.err ~ .gap-fb { color: var(--err); }
+
+/* ── MCQ ── */
+.mcq-list { display: flex; flex-direction: column; gap: 1.1rem; }
+.mcq-stem { font-size: .93rem; line-height: 1.65; margin-bottom: .5rem; }
+.mcq-stem em { font-style: normal; font-weight: 700; color: var(--gold); }
+.mcq-opts { display: flex; flex-wrap: wrap; gap: .4rem; }
+.mcq-opt {
+  font-family: 'Figtree', sans-serif; font-size: .84rem;
+  padding: .3rem .8rem; border-radius: 99px;
+  border: 1.5px solid var(--border); background: var(--card);
+  color: var(--text); cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.mcq-opt:hover:not(:disabled) { border-color: var(--olive); color: var(--olive); }
+.mcq-opt.sel { border-color: var(--olive); background: var(--olive); color: #fff; }
+.mcq-opt.correct { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); font-weight: 700; }
+.mcq-opt.wrong { border-color: var(--err); background: var(--err-bg); color: var(--err); }
+.mcq-opt:disabled { cursor: default; }
+.mcq-fb { font-size: .78rem; margin-top: .35rem; min-height: 1rem; }
+.mcq-fb.ok { color: var(--ok); }
+.mcq-fb.err { color: var(--err); }
+
+/* ── BUTTONS ── */
+.btn-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+.btn {
+  font-family: 'Figtree', sans-serif; font-size: .84rem; font-weight: 600;
+  padding: .45rem 1.1rem; border-radius: 99px; border: none;
+  cursor: pointer; transition: opacity .15s, transform .1s;
+}
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--olive); color: #fff; }
+.btn-primary:hover { opacity: .88; }
+.btn-ghost { background: transparent; color: var(--text-muted); border: 1.5px solid var(--border); }
+.btn-ghost:hover { border-color: var(--olive); color: var(--olive); }
+
+/* ── SEND CARD ── */
+.send-card {
+  background: linear-gradient(135deg, var(--olive-dk), var(--olive));
+  border-radius: var(--radius); padding: 1.5rem;
+  color: #fff; text-align: center; margin-bottom: 1.5rem;
+}
+.send-card h3 { font-family: 'Fraunces', serif; font-size: 1.1rem; margin-bottom: .4rem; }
+.send-card p { font-size: .85rem; opacity: .8; margin-bottom: 1rem; }
+.btn-send {
+  font-family: 'Figtree', sans-serif; font-size: .9rem; font-weight: 700;
+  padding: .6rem 1.6rem; border-radius: 99px; border: none;
+  background: var(--gold); color: var(--olive-dk); cursor: pointer;
+}
+.btn-send:hover { opacity: .88; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 480px) {
+  .fc-row { grid-template-columns: 1fr 1fr; }
+  .gap-inp { min-width: 130px; }
+}
+</style>
+
+<!-- ── HEADER ── -->
+<header>
+  <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+  <div class="hw-eyebrow">C1 Vocabulary · Homework 2</div>
+  <h1 class="hw-title">When Time Disappears</h1>
+  <div class="hw-sub">The Language of Flow</div>
+</header>
+
+<!-- ── NAME BAR ── -->
+<div class="name-bar">
+  <label for="nameInput">Your name:</label>
+  <input id="nameInput" type="text" placeholder="Type your name…">
+</div>
+
+<!-- ── PROGRESS BAR ── -->
+<div class="prog-wrap">
+  <div class="prog-track"><div class="prog-fill" id="pfill"></div></div>
+  <span class="prog-label" id="plabel">0 / 2</span>
+</div>
+
+<!-- ── MAIN ── -->
+<main>
+
+  <!-- STEP 1: REVIEW EXPRESSIONS (flip cards) -->
+  <div class="fc-section">
+    <div class="fc-section-lbl">📖 Step 1 — Review the expressions first. Tap each card to see the full entry.</div>
+    <div class="fc-row" id="fcRow"></div>
+  </div>
+
+  <!-- STEP 2: GAP-FILL -->
+  <section class="ex-card" id="ex1">
+    <div class="ex-hd">
+      <span class="ex-num">1</span>
+      <span class="ex-title">Complete the sentences</span>
+    </div>
+    <p class="ex-instr">
+      Now use the four expressions you have just reviewed to complete each sentence. Type your answer in each gap.
+    </p>
+
+    <ul class="gap-list">
+      <li class="gap-item">
+        <span class="num">1.</span>
+        He programmes every weekend not for his career, but purely for the joy of it.
+        For him, coding is entirely
+        <input class="gap-inp" data-ans="autotelic" oninput="clearFb(this)" id="g1" autocomplete="off" autocorrect="off" spellcheck="false">.<span class="gap-fb" id="g1fb"></span>
+      </li>
+      <li class="gap-item">
+        <span class="num">2.</span>
+        The best way to reach a state of flow is to fully
+        <input class="gap-inp" data-ans="immerse yourself in,immerse oneself in,immerse themselves in" oninput="clearFb(this)" id="g2" autocomplete="off" autocorrect="off" spellcheck="false">
+        what you are doing and forget the outside world.<span class="gap-fb" id="g2fb"></span>
+      </li>
+      <li class="gap-item">
+        <span class="num">3.</span>
+        You know you have found flow when you
+        <input class="gap-inp" data-ans="lose track of time,lost track of time" oninput="clearFb(this)" id="g3" autocomplete="off" autocorrect="off" spellcheck="false">:
+        an hour can feel like five minutes.<span class="gap-fb" id="g3fb"></span>
+      </li>
+      <li class="gap-item">
+        <span class="num">4.</span>
+        Research shows that people driven by
+        <input class="gap-inp" data-ans="intrinsic motivation" oninput="clearFb(this)" id="g4" autocomplete="off" autocorrect="off" spellcheck="false">
+        — doing things because they find them meaningful — tend to perform better than those chasing external rewards.<span class="gap-fb" id="g4fb"></span>
+      </li>
+    </ul>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="checkGaps()">Check</button>
+      <button class="btn btn-ghost"   onclick="resetGaps()">Reset</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: MCQ (L1 revision) -->
+  <section class="ex-card" id="ex2">
+    <div class="ex-hd">
+      <span class="ex-num">2</span>
+      <span class="ex-title">Choose the best word</span>
+    </div>
+    <p class="ex-instr">
+      Select the word that best completes each sentence. These are words from Lesson 1 — do you still remember them?
+    </p>
+
+    <div class="mcq-list">
+
+      <div class="mcq-item">
+        <div class="mcq-stem">His impact on the field was not <em>___</em>: thirty years later, his ideas still shape how we think about motivation.</div>
+        <div class="mcq-opts">
+          <button class="mcq-opt" onclick="pickMcq('q1','enduring',this)">enduring</button>
+          <button class="mcq-opt" onclick="pickMcq('q1','transient',this)">transient</button>
+          <button class="mcq-opt" onclick="pickMcq('q1','compelling',this)">compelling</button>
+          <button class="mcq-opt" onclick="pickMcq('q1','transcend',this)">transcend</button>
+        </div>
+        <div class="mcq-fb" id="q1fb"></div>
+      </div>
+
+      <div class="mcq-item">
+        <div class="mcq-stem">The idea that boredom can be productive is <em>___</em> — it challenges us to rethink our relationship with distraction.</div>
+        <div class="mcq-opts">
+          <button class="mcq-opt" onclick="pickMcq('q2','enduring',this)">enduring</button>
+          <button class="mcq-opt" onclick="pickMcq('q2','transient',this)">transient</button>
+          <button class="mcq-opt" onclick="pickMcq('q2','compelling',this)">compelling</button>
+          <button class="mcq-opt" onclick="pickMcq('q2','prioritise',this)">prioritise</button>
+        </div>
+        <div class="mcq-fb" id="q2fb"></div>
+      </div>
+
+      <div class="mcq-item">
+        <div class="mcq-stem">Flow doesn't happen by accident — you need to <em>___</em> the right conditions: clear goals, the right challenge level, and no distractions.</div>
+        <div class="mcq-opts">
+          <button class="mcq-opt" onclick="pickMcq('q3','transcend',this)">transcend</button>
+          <button class="mcq-opt" onclick="pickMcq('q3','prioritise',this)">prioritise</button>
+          <button class="mcq-opt" onclick="pickMcq('q3','enduring',this)">enduring</button>
+          <button class="mcq-opt" onclick="pickMcq('q3','cultivate',this)">cultivate</button>
+        </div>
+        <div class="mcq-fb" id="q3fb"></div>
+      </div>
+
+      <div class="mcq-item">
+        <div class="mcq-stem">In a deep state of flow, athletes report that they <em>___</em> pain and fatigue — the body keeps going beyond what the mind thought possible.</div>
+        <div class="mcq-opts">
+          <button class="mcq-opt" onclick="pickMcq('q4','cultivate',this)">cultivate</button>
+          <button class="mcq-opt" onclick="pickMcq('q4','prioritise',this)">prioritise</button>
+          <button class="mcq-opt" onclick="pickMcq('q4','transcend',this)">transcend</button>
+          <button class="mcq-opt" onclick="pickMcq('q4','endure',this)">endure</button>
+        </div>
+        <div class="mcq-fb" id="q4fb"></div>
+      </div>
+
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="checkMcq()">Check</button>
+      <button class="btn btn-ghost"   onclick="resetMcq()">Reset</button>
+    </div>
+  </section>
+
+  <!-- SEND TO TEACHER -->
+  <div class="send-card">
+    <h3>✉️ Send to Your Teacher</h3>
+    <p>When you've finished both exercises, send your answers to Dariia.</p>
+    <button class="btn-send" onclick="sendToTeacher()">Send my answers</button>
+  </div>
+
+</main>
+
+<script>
+/* ══ PROGRESS ══ */
+const done = { ex1: false, ex2: false };
+function updateProgress() {
+  const n = Object.values(done).filter(Boolean).length;
+  const total = Object.keys(done).length;
+  document.getElementById('pfill').style.width = (n / total * 100) + '%';
+  document.getElementById('plabel').textContent = n + ' / ' + total;
+}
+
+/* ══ THEME ══ */
+(function(){
+  try {
+    const t = localStorage.getItem('hw-theme');
+    if (t) document.documentElement.setAttribute('data-theme', t);
+  } catch(e){}
+})();
+function toggleTheme() {
+  const root = document.documentElement;
+  const cur = root.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+  try { localStorage.setItem('hw-theme', next); } catch(e){}
+}
+
+/* ══ FLIP CARDS ══ */
+const fcData = [
+  {
+    cls:'fc-at',
+    def:'Rewarding in itself; done purely for its own sake, with no external goal.',
+    hint:'a________',
+    word:'autotelic',
+    pron:'/ˌɔːtəʊˈtelɪk/',
+    ex:'"Rock climbing is autotelic for her — she climbs because she loves it, not to impress anyone."'
+  },
+  {
+    cls:'fc-im',
+    def:'To become completely absorbed and involved in an activity.',
+    hint:'i______  o______  i_',
+    word:'immerse oneself in',
+    pron:'/ɪˈmɜːs wʌnˈself ɪn/',
+    ex:'"The easiest way to reach flow is to immerse yourself in a task that challenges you just enough."'
+  },
+  {
+    cls:'fc-lt',
+    def:'To stop noticing how much time is passing because you are so focused.',
+    hint:'l___  t____  o_  t___',
+    word:'lose track of time',
+    pron:'/luːz træk əv taɪm/',
+    ex:'"I always lose track of time when I\'m painting — I look up and three hours have gone."'
+  },
+  {
+    cls:'fc-mo',
+    def:'The internal drive to do something because it is personally meaningful, not for external rewards.',
+    hint:'i________  m_________',
+    word:'intrinsic motivation',
+    pron:'/ɪnˈtrɪnsɪk ˌməʊtɪˈveɪʃən/',
+    ex:'"Intrinsic motivation — not grades or money — is what drives the best long-term learners."'
+  },
+];
+
+function renderFlipCards() {
+  const shuffled = [...fcData].sort(() => Math.random() - .5);
+  const row = document.getElementById('fcRow');
+  row.innerHTML = '';
+  shuffled.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'fc ' + c.cls;
+    div.onclick = function() { this.classList.toggle('flipped'); };
+    div.innerHTML = `
+      <div class="fc-inner">
+        <div class="fc-f">
+          <div class="fc-def">${c.def}</div>
+          <div class="fc-hint">${c.hint}</div>
+          <div class="fc-tap">tap to reveal ↻</div>
+        </div>
+        <div class="fc-b">
+          <div class="fc-word">${c.word}</div>
+          <div class="fc-pron">${c.pron}</div>
+          <div class="fc-ex">${c.ex}</div>
+        </div>
+      </div>`;
+    row.appendChild(div);
+  });
+}
+
+/* ══ GAP-FILL ══ */
+const gapAns = {
+  g1: 'autotelic',
+  g2: 'immerse yourself in,immerse oneself in,immerse themselves in',
+  g3: 'lose track of time,lost track of time',
+  g4: 'intrinsic motivation',
+};
+
+function normalise(s) { return s.toLowerCase().trim().replace(/\s+/g,' '); }
+
+function clearFb(input) {
+  input.classList.remove('ok','err');
+  const fb = document.getElementById(input.id + 'fb');
+  if (fb) fb.textContent = '';
+}
+
+function checkGaps() {
+  let allOk = true;
+  ['g1','g2','g3','g4'].forEach(id => {
+    const inp = document.getElementById(id);
+    const fb  = document.getElementById(id + 'fb');
+    const val = normalise(inp.value);
+    const alts = gapAns[id].split(',').map(normalise);
+    inp.classList.remove('ok','err');
+    if (!val) { allOk = false; return; }
+    if (alts.includes(val)) {
+      inp.classList.add('ok'); fb.textContent = '✓';
+    } else {
+      inp.classList.add('err'); fb.textContent = '✗';
+      allOk = false;
+    }
+  });
+  if (allOk) { done.ex1 = true; updateProgress(); }
+}
+
+function resetGaps() {
+  ['g1','g2','g3','g4'].forEach(id => {
+    const inp = document.getElementById(id);
+    const fb  = document.getElementById(id + 'fb');
+    inp.value = ''; inp.classList.remove('ok','err'); fb.textContent = '';
+  });
+  done.ex1 = false; updateProgress();
+}
+
+/* ══ MCQ ══ */
+const mcqAns = { q1:'transient', q2:'compelling', q3:'cultivate', q4:'transcend' };
+const mcqSel = {};
+
+function pickMcq(qid, val, el) {
+  if (el.classList.contains('correct') || el.classList.contains('wrong')) return;
+  document.querySelectorAll(`[onclick*="'${qid}'"]`).forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+  mcqSel[qid] = val;
+}
+
+function checkMcq() {
+  let allOk = true;
+  Object.keys(mcqAns).forEach(qid => {
+    const fb = document.getElementById(qid + 'fb');
+    const opts = document.querySelectorAll(`[onclick*="'${qid}'"]`);
+    opts.forEach(b => { b.classList.remove('sel'); b.disabled = true; });
+    if (!mcqSel[qid]) { allOk = false; return; }
+    opts.forEach(b => {
+      const v = b.getAttribute('onclick').match(/'([^']+)'\s*,\s*this/);
+      const bVal = v ? v[1] : '';
+      if (bVal === mcqAns[qid]) { b.classList.add('correct'); }
+      if (mcqSel[qid] === bVal && bVal !== mcqAns[qid]) b.classList.add('wrong');
+    });
+    if (mcqSel[qid] === mcqAns[qid]) {
+      fb.className = 'mcq-fb ok'; fb.textContent = '✓ Correct!';
+    } else {
+      fb.className = 'mcq-fb err';
+      fb.textContent = '✗  The answer is "' + mcqAns[qid] + '".';
+      allOk = false;
+    }
+  });
+  if (allOk) { done.ex2 = true; updateProgress(); }
+}
+
+function resetMcq() {
+  Object.keys(mcqAns).forEach(qid => {
+    delete mcqSel[qid];
+    const fb = document.getElementById(qid + 'fb');
+    fb.className = 'mcq-fb'; fb.textContent = '';
+    document.querySelectorAll(`[onclick*="'${qid}'"]`).forEach(b => {
+      b.classList.remove('sel','correct','wrong'); b.disabled = false;
+    });
+  });
+  done.ex2 = false; updateProgress();
+}
+
+/* ══ SEND TO TEACHER ══ */
+function sendToTeacher() {
+  const name = document.getElementById('nameInput').value.trim() || 'Anonymous';
+
+  const gLabels = {
+    g1:'Sentence 1 (autotelic)', g2:'Sentence 2 (immerse)',
+    g3:'Sentence 3 (lose track)', g4:'Sentence 4 (intrinsic)'
+  };
+  let gapSection = 'EXERCISE 1 — Gap-fill\n';
+  ['g1','g2','g3','g4'].forEach(id => {
+    const inp = document.getElementById(id);
+    const val = inp.value.trim() || '(blank)';
+    const ok  = inp.classList.contains('ok') ? '✓' : inp.classList.contains('err') ? '✗' : '–';
+    gapSection += `  ${gLabels[id]}: "${val}" ${ok}\n`;
+  });
+
+  const mcqLabels = { q1:'Q1 (transient)',q2:'Q2 (compelling)',q3:'Q3 (cultivate)',q4:'Q4 (transcend)' };
+  let mcqSection = '\nEXERCISE 2 — Multiple choice\n';
+  Object.keys(mcqAns).forEach(qid => {
+    const val = mcqSel[qid] || '(no answer)';
+    const ok  = val === mcqAns[qid] ? '✓' : '✗';
+    mcqSection += `  ${mcqLabels[qid]}: "${val}" ${ok}\n`;
+  });
+
+  const body = `Student: ${name}\nHomework: Flow — Homework 2 (The Language of Flow)\n\n${gapSection}${mcqSection}`;
+  const subject = `HW – Flow 2 – ${name}`;
+  window.location.href = `mailto:dariia.mlnk@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+/* ══ INIT ══ */
+renderFlipCards();
+updateProgress();
+</script>
