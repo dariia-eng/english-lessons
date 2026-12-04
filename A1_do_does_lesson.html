@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do You Like School?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: one centred column of stage panels with a sticky stage bar; book tasks tagged, each followed by speaking or a game */
+:root{
+  --bg:#f7f8ff; --surface:#ffffff; --surface-2:#eef0fb;
+  --ink:#1d1b3a; --muted:#5f5d7e; --line:#dcdff2;
+  --red:#e8364f; --red-soft:#ffdfe4; --teal:#11a39a; --teal-soft:#cdf3ef;
+  --navy:#2b3a8f; --navy-soft:#dde3ff; --sun:#f2a900; --sun-soft:#fff0c4;
+  --good:#0f9d6e; --bad:#d92d4a; --good-bg:#dcf8ec; --bad-bg:#ffe1e7; --on-accent:#ffffff;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12132a; --surface:#1c1e3a; --surface-2:#262947; --ink:#eef0ff; --muted:#aeb1d6; --line:#363a63;
+  --red:#ff6b80; --red-soft:#4a1f2c; --teal:#3fd6c9; --teal-soft:#123f3c; --navy:#93a4ff; --navy-soft:#2a3166;
+  --sun:#ffcf5c; --sun-soft:#433a1b; --good:#4fe0aa; --bad:#ff7b95; --good-bg:#173f31; --bad-bg:#4a1d2a; --on-accent:#12132a; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#12132a; --surface:#1c1e3a; --surface-2:#262947; --ink:#eef0ff; --muted:#aeb1d6; --line:#363a63;
+  --red:#ff6b80; --red-soft:#4a1f2c; --teal:#3fd6c9; --teal-soft:#123f3c; --navy:#93a4ff; --navy-soft:#2a3166;
+  --sun:#ffcf5c; --sun-soft:#433a1b; --good:#4fe0aa; --bad:#ff7b95; --good-bg:#173f31; --bad-bg:#4a1d2a; --on-accent:#12132a; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:48px}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+p{margin:0} button{font:inherit;cursor:pointer} button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.hero{padding-top:28px;display:flex;flex-direction:column;gap:12px;position:relative}
+.hero h1{font-size:clamp(44px,10vw,88px);font-weight:800;letter-spacing:-.02em;text-transform:uppercase;line-height:.95}
+.hero h1 span{display:inline-block;background:var(--ink);color:var(--bg);padding:0 .12em;margin-top:.06em}
+.lede{font-size:19px;color:var(--muted);max-width:62ch}
+.theme-btn{position:absolute;top:24px;right:0;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.bar a{flex:0 0 auto;text-decoration:none;color:var(--ink);font-weight:800;font-size:14px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--surface);white-space:nowrap}
+.bar a span{color:var(--muted);font-weight:600;margin-left:4px}
+.bar a:hover{border-color:var(--red)}
+.stage{background:var(--surface);border:2px solid var(--line);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:24px;scroll-margin-top:70px}
+.stage-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.stage-head h2{font-size:clamp(26px,5vw,34px);font-weight:800}
+.num{font-family:var(--display);color:var(--red);margin-right:8px}
+.time{font-weight:800;font-size:14px;background:var(--sun-soft);padding:4px 12px;border-radius:999px}
+.task{display:flex;flex-direction:column;gap:12px}
+.task h3{font-size:21px;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tag{font-family:var(--body);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:var(--navy-soft);color:var(--navy)}
+.tag.book{background:var(--surface-2);color:var(--muted);border:2px solid var(--line)}
+.tag.talk{background:var(--teal-soft);color:var(--teal)}
+.tag.game{background:var(--sun-soft);color:var(--ink)}
+.tag.audio{background:var(--red-soft);color:var(--red)}
+.instr{color:var(--muted);font-weight:600}
+.tnote{font-size:15px;background:var(--surface-2);border-radius:14px;padding:10px 14px;color:var(--muted)}
+.tnote b{color:var(--ink)}
+details summary{cursor:pointer;font-weight:800}
+.plan{width:100%;border-collapse:collapse;font-size:15px}
+.plan td,.plan th{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.plan th{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.plan td:first-child{white-space:nowrap;font-weight:800}
+.say{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:var(--surface-2);border-radius:12px;padding:6px 12px;font-weight:800}
+.pill.q{background:var(--navy-soft)} .pill.a{background:var(--teal-soft)}
+.big{border-radius:24px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;background:var(--sun-soft)}
+.big.navy{background:var(--navy-soft)} .big.red{background:var(--red-soft)} .big.teal{background:var(--teal-soft)}
+.big .line{font-family:var(--display);font-weight:800;font-size:clamp(22px,5vw,34px);min-height:1.2em}
+.big .sub{font-weight:700;color:var(--muted)}
+.big .emo{font-size:60px;line-height:1}
+.big .btns{justify-content:center}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:none;border-radius:999px;padding:9px 20px;font-weight:800;background:var(--red);color:var(--on-accent)}
+.btn.navy{background:var(--navy)} .btn.teal{background:var(--teal)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.score{font-weight:800;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:2px solid var(--line);background:var(--surface);color:var(--ink);padding:5px 14px;border-radius:999px;font-weight:700}
+.opt:hover{border-color:var(--navy)}
+.opt.sel{border-color:var(--navy);background:var(--navy-soft)}
+.opt.right{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.rows{display:flex;flex-direction:column;gap:8px}
+.trow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--surface-2);border-radius:14px;padding:8px 12px;font-weight:700}
+.trow .st{flex:1 1 260px;min-width:0}
+.trow .lab{font-family:var(--display);font-weight:800;color:var(--navy);margin-right:4px}
+select.sel,input.gap{font:inherit;font-weight:800;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:2px 8px;max-width:100%;min-width:0}
+input.gap{width:9em}
+input.gap.w{width:14em} input.gap.s{width:5em}
+select.sel.right,input.gap.right{border-color:var(--good);background:var(--good-bg)}
+select.sel.wrong,input.gap.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.fix{font-size:14px;font-weight:800;color:var(--good)} .fix:empty{display:none}
+.mk{display:flex;gap:4px}
+.mk button{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:2px 9px;font-weight:800;font-size:14px}
+.mk button.ok{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.mk button.no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.key{font-size:14px;font-weight:800;color:var(--teal)} .key[hidden]{display:none}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px}
+.match .col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mi{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:8px 12px;text-align:left;font-weight:700}
+.mi.w{font-family:var(--display);font-weight:800;font-size:18px}
+.mi.sel{border-color:var(--navy);background:var(--navy-soft)}
+.mi.done{border-color:var(--good);background:var(--good-bg);color:var(--good);cursor:default}
+.mi.nope{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 12px;font-weight:800}
+.chip.on{border-color:var(--navy);background:var(--navy-soft)}
+.chip.right{border-color:var(--good);background:var(--good-bg)} .chip.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.box{border:3px dashed var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:110px;min-width:0;background:var(--surface-2);text-align:left;color:var(--ink)}
+.box h4{font-size:16px}
+.box.target{border-style:solid;border-color:var(--navy)}
+.timer{font-family:var(--display);font-weight:800;font-size:48px;font-variant-numeric:tabular-nums;line-height:1}
+.timer.low{color:var(--red)}
+.bookimg{width:100%;max-width:600px;border-radius:16px;display:block;border:2px solid var(--line)}
+.pform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pform label{display:flex;flex-direction:column;gap:4px;font-weight:800;background:var(--surface-2);border-radius:12px;padding:8px 10px}
+.pform input{font:inherit;font-weight:700;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:5px 8px;width:100%}
+.pform input.right{border-color:var(--good);background:var(--good-bg)} .pform input.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.preview{background:var(--sun-soft);border-radius:18px;padding:16px;font-size:18px;font-weight:700;line-height:1.7}
+.preview b{color:var(--red)}
+textarea.write{font:inherit;font-weight:700;color:var(--ink);background:var(--surface-2);border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%;min-height:130px;resize:vertical}
+.qcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.qcards div{background:var(--navy-soft);border-radius:14px;padding:10px 12px;font-weight:800}
+.qcards div:nth-child(2n){background:var(--teal-soft)} .qcards div:nth-child(3n){background:var(--red-soft)}
+.who{display:grid;grid-template-columns:auto 1fr;gap:14px;background:var(--surface);border-radius:18px;padding:16px;align-items:center;width:100%;max-width:560px;text-align:left}
+.who .ava{font-size:60px;line-height:1}
+.who dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-weight:700}
+.who dt{color:var(--muted)} .who dd{margin:0}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale button{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:6px 4px;font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.scale button span{font-size:22px}
+.scale button.s{border-color:var(--red);background:var(--red-soft)}
+.scale button.t{border-color:var(--navy);background:var(--navy-soft)}
+.scale button.s.t{background:linear-gradient(90deg,var(--red-soft) 50%,var(--navy-soft) 50%);border-color:var(--ink)}
+.dcard{background:var(--surface-2);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.dcard .st{font-family:var(--display);font-weight:800;font-size:19px}
+.rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:r}
+.rank li{display:flex;align-items:center;gap:8px;background:var(--surface-2);border-radius:12px;padding:6px 10px;font-weight:800;counter-increment:r}
+.rank li::before{content:counter(r);font-family:var(--display);color:var(--red);min-width:1.2em}
+.rank li span{flex:1}
+.rank button{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:0 8px;font-weight:800}
+.grid3{width:100%;border-collapse:collapse}
+.grid3 th,.grid3 td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:center}
+.grid3 td:first-child,.grid3 th:first-child{text-align:left;font-weight:700}
+.grid3 input{width:22px;height:22px;accent-color:var(--navy)}
+.grid3 td.right{background:var(--good-bg)} .grid3 td.wrong{background:var(--bad-bg)}
+.table-wrap{overflow-x:auto}
+@media (max-width:620px){ .stage{padding:18px} .theme-btn{position:static;align-self:flex-start} .match{grid-template-columns:1fr} .pform{grid-template-columns:1fr} .scale button{font-size:11px} }
+@media (max-width:520px){ .cols2{grid-template-columns:1fr} .who{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+</style>
+<style>
+.g{border-bottom:2px dotted var(--teal);cursor:pointer}
+.g.on::after{content:" (" attr(data-t) ")";font-size:.85em;font-weight:800;color:var(--teal);background:var(--teal-soft);border-radius:6px;padding:0 4px;margin-left:2px;display:inline-block}
+.dlg{display:flex;flex-direction:column;gap:8px}
+.dlg p{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:18px;line-height:1.6}
+.dlg p b{flex:0 0 auto;min-width:3.2em;font-family:var(--display)}
+.dlg p.a b{color:var(--red)} .dlg p.k b{color:var(--navy)}
+.dlg p span.t{background:var(--surface-2);border-radius:14px;padding:6px 12px}
+.dlg p.k span.t{background:var(--navy-soft)}
+.hl{color:var(--red);font-weight:800}
+.dlg.plain .hl{color:inherit;font-weight:inherit}
+.pair2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:520px}
+.pair2 div{background:var(--surface);border-radius:18px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--display);font-size:clamp(18px,4vw,24px)}
+.pair2 div span{font-size:44px;line-height:1}
+#cm .chip.on{border-color:var(--good);background:var(--good-bg)}
+#cm .chip.on::before{content:"✓ "}
+.rtab{width:100%;border-collapse:collapse;font-weight:700}
+.rtab th,.rtab td{border:2px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.rtab th{background:var(--navy-soft);font-size:14px}
+.rtab .hl{font-size:1.05em}
+.ua{font-size:14px;color:var(--muted);font-weight:700}
+.builder{display:flex;flex-direction:column;gap:8px;background:var(--surface-2);border-radius:16px;padding:12px}
+.builder .out{min-height:44px;border:2px dashed var(--line);border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;background:var(--surface)}
+.builder .out.right{border-color:var(--good);background:var(--good-bg)} .builder .out.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.guess{display:flex;flex-direction:column;gap:6px}
+.grow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--surface-2);border-radius:14px;padding:8px 12px;font-weight:800}
+.grow .st{flex:1 1 200px;min-width:0}
+.grow .yn{display:flex;gap:4px}
+.grow .yn button{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:2px 10px;font-weight:800;font-size:14px}
+.grow .yn.me button.on{border-color:var(--red);background:var(--red-soft)}
+.grow .yn.te button.on{border-color:var(--navy);background:var(--navy-soft)}
+.grow .lbl{font-size:12px;color:var(--muted);margin-right:2px;align-self:center}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.role{background:var(--surface);border:3px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:4px;min-width:0;font-weight:700;font-size:14px;text-align:left;color:var(--ink)}
+.role .top{display:flex;align-items:center;gap:8px}
+.role .e{font-size:32px;line-height:1}
+.role h4{font-size:18px}
+.role ul{margin:0;padding-left:1.1em}
+.role.secret{border-color:var(--sun);box-shadow:0 0 0 3px var(--sun)}
+.role.out{opacity:.3}
+@media (max-width:700px){ .roles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:420px){ .roles{grid-template-columns:1fr} }
+</style>
+<div class="wrap">
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">🌙 Dark</button>
+  <h1><span>Do you like</span><br><span>school?</span></h1>
+  <p class="lede">Ask and answer questions with <b>do / does</b>, and say what you <b>don't</b> do.</p>
+  <details class="tnote">
+    <summary>Teacher plan · 70 minutes, 1-to-1 · after Always, Sometimes, Never</summary>
+    <div class="table-wrap"><table class="plan">
+      <tr><th>Time</th><th>Stage</th><th>Activity</th></tr>
+      <tr><td>0–4</td><td>Warm-up</td><td>How often do you…? (review)</td></tr>
+      <tr><td>4–13</td><td>Read</td><td>A new student: dialogue, questions, your turn</td></tr>
+      <tr><td>13–22</td><td>Grammar</td><td>do / does · don't / doesn't · question ping-pong</td></tr>
+      <tr><td>22–27</td><td>Game</td><td>Make the sentence</td></tr>
+      <tr><td>27–35</td><td>Speaking game</td><td>Question dice</td></tr>
+      <tr><td>35–42</td><td>Speaking</td><td>Guess and ask: my teacher</td></tr>
+      <tr><td>42–50</td><td>Speaking game</td><td>Secret student: Does he / she…?</td></tr>
+      <tr><td>50–56</td><td>Speaking</td><td>Find 3 things in common</td></tr>
+      <tr><td>56–61</td><td>Speaking</td><td>Make it true! (negatives)</td></tr>
+      <tr><td>61–66</td><td>Survey</td><td>Me and my teacher</td></tr>
+      <tr><td>66–70</td><td>Wrap-up</td><td>Exit quiz</td></tr>
+    </table></div>
+    <p>Key point: after <b>does / doesn't</b> the verb has <b>no -s</b> (Does she like…? She doesn't like…).</p>
+  </details>
+</header>
+
+<nav class="bar" aria-label="Lesson stages">
+  <a href="#s1">1 Warm-up <span>4′</span></a>
+  <a href="#s2">2 Read <span>9′</span></a>
+  <a href="#s3">3 Grammar <span>9′</span></a>
+  <a href="#s4">4 Build <span>5′</span></a>
+  <a href="#sd">5 Dice <span>8′</span></a>
+  <a href="#s5">6 My teacher <span>7′</span></a>
+  <a href="#s6">7 Secret student <span>8′</span></a>
+  <a href="#sc">8 In common <span>6′</span></a>
+  <a href="#s7">9 Make it true <span>5′</span></a>
+  <a href="#s8">10 Survey <span>5′</span></a>
+  <a href="#s9">11 Wrap-up <span>4′</span></a>
+</nav>
+
+<!-- 1 -->
+<section class="stage" id="s1">
+  <div class="stage-head"><h2><span class="num">1</span>How often do you…?</h2><span class="time">4 min</span></div>
+  <div class="task">
+    <h3>Remember last lesson? <span class="tag talk">Speaking</span></h3>
+    <p class="instr">Answer with always, usually, often, sometimes, rarely or never. Then ask the teacher.</p>
+    <div class="big teal">
+      <span class="emo" id="wuE">❓</span>
+      <span class="line" id="wuQ">Tap Next</span>
+      <div class="btns"><button class="btn" type="button" id="wuNext">Next</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="stage" id="s2">
+  <div class="stage-head"><h2><span class="num">2</span>A new student</h2><span class="time">9 min</span></div>
+  <div class="task">
+    <h3>Read the dialogue <span class="tag">Reading</span></h3>
+    <p class="instr">Kai is a new student. Ana asks him questions. Read with the teacher: you are Ana, the teacher is Kai. Then swap!</p>
+    <div class="dlg" id="dlg">
+      <p class="a"><b>Ana</b><span class="t">Hi, Kai! <span class="hl">Do</span> you like our school?</span></p>
+      <p class="k"><b>Kai</b><span class="t">Yes, I <span class="hl">do</span>! It's <span class="g" data-t="чудова" tabindex="0">great</span>.</span></p>
+      <p class="a"><b>Ana</b><span class="t"><span class="hl">Do</span> you have lunch at school?</span></p>
+      <p class="k"><b>Kai</b><span class="t">No, I <span class="hl">don't</span>. I have lunch at home. My mum <span class="g" data-t="готує" tabindex="0">makes</span> pasta!</span></p>
+      <p class="a"><b>Ana</b><span class="t"><span class="hl">Does</span> your brother go to this school?</span></p>
+      <p class="k"><b>Kai</b><span class="t">Yes, he <span class="hl">does</span>. He's in class 3B.</span></p>
+      <p class="a"><b>Ana</b><span class="t"><span class="hl">Does</span> he like maths?</span></p>
+      <p class="k"><b>Kai</b><span class="t">No, he <span class="hl">doesn't</span>. He likes PE and music.</span></p>
+      <p class="a"><b>Ana</b><span class="t">What time <span class="hl">do</span> you get up?</span></p>
+      <p class="k"><b>Kai</b><span class="t">I usually get up at seven o'clock.</span></p>
+      <p class="a"><b>Ana</b><span class="t"><span class="hl">Do</span> you walk to school?</span></p>
+      <p class="k"><b>Kai</b><span class="t">No, I <span class="hl">don't</span>. I go <span class="g" data-t="на автобусі" tabindex="0">by bus</span>.</span></p>
+    </div>
+    <p class="tnote">Tap the dotted words for Ukrainian. Ask: "What do you notice about the red words?"</p>
+  </div>
+  <div class="task">
+    <h3>Answer the questions</h3>
+    <div id="dq"></div>
+    <div class="btns"><button class="btn" type="button" data-check="dq">Check</button><span class="score" id="dq-score"></span></div>
+  </div>
+  <div class="task">
+    <h3>Your turn! <span class="tag talk">Speaking</span></h3>
+    <p class="instr">Now the teacher is Ana and asks <b>you</b> the questions. Answer with a short answer + one more sentence.</p>
+    <div class="qcards"><div>Do you like your school?</div><div>Do you have lunch at school?</div><div>Do you have a brother or sister? Does he / she go to your school?</div><div>Does he / she like maths?</div><div>What time do you get up?</div><div>Do you walk to school?</div></div>
+    <div class="say"><span class="pill a">Yes, I do. It's…</span><span class="pill a">No, I don't. I…</span><span class="pill a">Yes, she does. / No, he doesn't.</span></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="stage" id="s3">
+  <div class="stage-head"><h2><span class="num">3</span>do / does</h2><span class="time">9 min</span></div>
+  <div class="task">
+    <h3>The rules</h3>
+    <div class="table-wrap"><table class="rtab">
+      <tr><th></th><th>I / you / we / they</th><th>he / she / it</th></tr>
+      <tr><td>❓ Question</td><td><span class="hl">Do</span> you like art?</td><td><span class="hl">Does</span> she like art?</td></tr>
+      <tr><td>✅ Yes</td><td>Yes, I <span class="hl">do</span>.</td><td>Yes, she <span class="hl">does</span>.</td></tr>
+      <tr><td>❌ No</td><td>No, I <span class="hl">don't</span>.</td><td>No, she <span class="hl">doesn't</span>.</td></tr>
+      <tr><td>➖ Negative</td><td>I <span class="hl">don't</span> like art.</td><td>She <span class="hl">doesn't</span> like art.</td></tr>
+    </table></div>
+    <p class="tnote" style="background:var(--sun-soft)">⚠️ After <b>does / doesn't</b>: <b>no -s</b>! She likes art. → <b>Does</b> she <b>like</b> art? → She <b>doesn't like</b> art.<br><span class="ua">do / does — слова-помічники для питань (українською їх не перекладаємо). don't = do not, doesn't = does not.</span></p>
+  </div>
+  <div class="task">
+    <h3>Do or Does?</h3>
+    <div id="dd"></div>
+    <div class="btns"><button class="btn" type="button" data-check="dd">Check</button><span class="score" id="dd-score"></span></div>
+  </div>
+  <div class="task">
+    <h3>Short answers</h3>
+    <div id="sa"></div>
+    <div class="btns"><button class="btn" type="button" data-check="sa">Check</button><span class="score" id="sa-score"></span></div>
+  </div>
+  <div class="task">
+    <h3>don't or doesn't?</h3>
+    <div id="nn"></div>
+    <div class="btns"><button class="btn" type="button" data-check="nn">Check</button><span class="score" id="nn-score"></span></div>
+  </div>
+  <div class="task">
+    <h3>Question ping-pong <span class="tag game">Game</span></h3>
+    <p class="instr">Make the question and ask the teacher. The teacher answers. Then the teacher asks <b>you</b> the same question!</p>
+    <div class="big navy">
+      <span class="emo" id="pqE">🏓</span>
+      <span class="line" id="pqP">Tap Next</span>
+      <span class="sub" id="pqA" hidden></span>
+      <div class="btns"><button class="btn" type="button" id="pqNext">Next</button><button class="btn ghost" type="button" id="pqShow">Show the question</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="stage" id="s4">
+  <div class="stage-head"><h2><span class="num">4</span>Make the sentence</h2><span class="time">5 min</span></div>
+  <div class="task">
+    <h3>Tap the words in order <span class="tag game">Game</span></h3>
+    <p class="instr">Make the sentence, then say it. Is it a question? Answer it!</p>
+    <div class="builder">
+      <div class="out" id="boOut"></div>
+      <div class="chips" id="boBank"></div>
+      <div class="btns"><button class="btn" type="button" id="boCheck">Check</button><button class="btn ghost" type="button" id="boUndo">Undo</button><button class="btn navy" type="button" id="boNext">Next sentence</button><span class="score" id="boMsg"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- dice -->
+<section class="stage" id="sd">
+  <div class="stage-head"><h2><span class="num">5</span>Question dice</h2><span class="time">8 min</span></div>
+  <div class="task">
+    <h3>Roll and ask! <span class="tag game">Game</span></h3>
+    <p class="instr">Roll the dice. Make a question with <b>Do</b> or <b>Does</b> and ask the teacher. The teacher answers with a short answer and one more sentence. Then swap: the teacher rolls and asks you!</p>
+    <div class="big teal">
+      <div class="pair2"><div><span id="d1E">🎲</span><b id="d1W">Who?</b></div><div><span id="d2E">🎲</span><b id="d2W">What?</b></div></div>
+      <span class="sub" id="diceQ" hidden></span>
+      <div class="btns"><button class="btn" type="button" id="dRoll">🎲 Roll</button><button class="btn ghost" type="button" id="dShow">Show the question</button><button class="btn teal" type="button" id="dOk">✅ Good question!</button></div>
+      <span class="score" id="dS">0 good questions</span>
+    </div>
+    <div class="say"><span class="pill q">Do you like pizza?</span><span class="pill q">Does your mum speak English?</span><span class="pill a">Yes, she does. She…</span><span class="pill a">No, he doesn't. He…</span></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="stage" id="s5">
+  <div class="stage-head"><h2><span class="num">6</span>Guess and ask: my teacher</h2><span class="time">7 min</span></div>
+  <div class="task">
+    <h3>What do you think? <span class="tag talk">Speaking</span></h3>
+    <p class="instr"><b>1</b> Guess: tap Yes or No (red). <b>2</b> Ask the teacher: "Do you…?" <b>3</b> The teacher taps the real answer (blue). Correct guess = 1 point!</p>
+    <div class="guess" id="gt"></div>
+    <div class="scoreboard"><span class="score" id="gtScore">Correct guesses: 0</span></div>
+    <div class="say"><span class="pill q">Do you like pizza?</span><span class="pill a">Yes, I do. / No, I don't.</span><span class="pill a">I knew it! / Really?</span></div>
+    <p class="tnote"><b>Swap:</b> you guess about her and ask her the same questions. Then ask follow-up questions: "What's its name?" "What time?"</p>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="stage" id="s6">
+  <div class="stage-head"><h2><span class="num">7</span>Secret student</h2><span class="time">8 min</span></div>
+  <div class="task">
+    <h3>Does he / she…? <span class="tag game">Game</span></h3>
+    <p class="instr"><b>Teacher:</b> tap "Choose" (she doesn't look!), remember, tap Hide. <b>Student:</b> ask yes/no questions. Tap a card to cross it out. Who is it?</p>
+    <div class="roles" id="roles"></div>
+    <div class="btns"><button class="btn" type="button" id="rsPick">🤫 Choose a secret student</button><button class="btn ghost" type="button" id="rsHide">Hide</button><button class="btn ghost" type="button" id="rsReset">Reset</button><span class="score" id="rsMsg"></span></div>
+    <div class="say"><span class="pill q">Does your student like maths?</span><span class="pill q">Does he / she walk to school?</span><span class="pill q">Does he / she have a pet?</span><span class="pill a">Yes, he does. / No, she doesn't.</span></div>
+    <p class="tnote"><b>Swap:</b> she chooses and you ask. Who needs fewer questions?</p>
+  </div>
+</section>
+
+<!-- common -->
+<section class="stage" id="sc">
+  <div class="stage-head"><h2><span class="num">8</span>Find 3 things in common</h2><span class="time">6 min</span></div>
+  <div class="task">
+    <h3>Do you…? <span class="tag talk">Speaking</span></h3>
+    <p class="instr">Ask the teacher "Do you…?" questions. Find <b>3 things you both do</b>. Tap them when you find them!</p>
+    <div class="chips" id="cm"></div>
+    <div class="big" style="padding:14px">
+      <span class="line" id="cmN" style="font-size:24px">0 / 3 things in common</span>
+      <span class="sub" id="cmOut">Say: "We both like…"</span>
+    </div>
+    <div class="say"><span class="pill q">Do you like chocolate?</span><span class="pill a">Me too! / Really? I don't.</span><span class="pill a">We both…</span></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="stage" id="s7">
+  <div class="stage-head"><h2><span class="num">9</span>Make it true!</h2><span class="time">5 min</span></div>
+  <div class="task">
+    <h3>True or not? <span class="tag talk">Speaking</span></h3>
+    <p class="instr">Read the sentence about you. True? Say "Yes, that's true!" Not true? Make it true with <b>don't / doesn't</b>.</p>
+    <div class="big red">
+      <span class="line" id="mtS">Tap Next</span>
+      <span class="sub" id="mtH" hidden></span>
+      <div class="btns"><button class="btn" type="button" id="mtNext">Next</button><button class="btn ghost" type="button" id="mtShow">Example</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="stage" id="s8">
+  <div class="stage-head"><h2><span class="num">10</span>Survey: me and my teacher</h2><span class="time">5 min</span></div>
+  <div class="task">
+    <h3>Ask and answer <span class="tag talk">Speaking</span></h3>
+    <p class="instr">Tap your answer (Me). Ask the teacher "Do you…?" and tap her answer. Your sentences appear below. Read them aloud!</p>
+    <div class="guess" id="sv"></div>
+  </div>
+  <div class="task">
+    <h3>Our sentences <span class="tag talk">Writing</span></h3>
+    <div class="preview" id="svOut">Answer the survey and your sentences appear here!</div>
+    <p class="tnote"><b>Challenge:</b> she says the sentences about you with he/she: "My teacher doesn't have a pet."</p>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="stage" id="s9">
+  <div class="stage-head"><h2><span class="num">11</span>Wrap-up</h2><span class="time">4 min</span></div>
+  <div class="task">
+    <h3>Exit quiz</h3>
+    <div id="exit"></div>
+    <div class="btns"><button class="btn" type="button" data-check="exit">Check</button><span class="score" id="exit-score"></span></div>
+  </div>
+</section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{ const b=a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; };
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const norm=s=>String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?,]/g,'').replace(/\s+/g,' ').trim();
+const isOk=(v,ans)=>String(ans).split('|').some(a=>norm(a)===norm(v));
+const first=ans=>String(ans).split('|')[0];
+function setScore(id,ok,n){ const el=$(id+'-score'); if(el) el.textContent=`${ok} / ${n}`+(ok===n?' 🎉':''); }
+(function(){ const root=document.documentElement, tb=$('themeBtn'); if(!tb) return;
+  const isDark=()=> root.dataset.theme ? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const label=()=>{ tb.textContent = isDark() ? '☀️ Light' : '🌙 Dark'; };
+  tb.addEventListener('click',()=>{ root.dataset.theme = isDark()?'light':'dark'; label(); }); label(); })();
+
+/* multiple choice rows: [prompt, [options], answer] */
+function MC(id,items){ const el=$(id); el.dataset.kind='mc'; el.classList.add('rows');
+  el.innerHTML=items.map(([p,o,a])=>`<div class="trow" data-ans="${esc(a)}"><span class="st">${p}</span><div class="opts">${o.map(x=>`<button class="opt" type="button">${esc(x)}</button>`).join('')}</div></div>`).join('');
+  el.querySelectorAll('.trow').forEach(r=>r.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ r.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel','right','wrong')); b.classList.add('sel'); })); }
+/* select gaps: [text with ___, [options], answer] */
+function SEL(id,items){ const el=$(id); el.dataset.kind='sel'; el.classList.add('rows');
+  el.innerHTML=items.map(([t,o,a],i)=>`<div class="trow"><span class="st">${t.replace('___',`<select class="sel" data-ans="${esc(a)}" aria-label="Answer ${i+1}"><option value="">…</option>${o.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`)}</span><span class="fix"></span></div>`).join(''); }
+/* typed gaps: [text with ___ (one or more), answer or [answers], optional width class] */
+function INP(id,items){ const el=$(id); el.dataset.kind='inp'; el.classList.add('rows');
+  el.innerHTML=items.map(([t,a,w],i)=>{ const ans=Array.isArray(a)?a:[a]; let k=0;
+    return `<div class="trow"><span class="st">${t.replace(/___/g,()=>`<input class="gap ${w||''}" data-ans="${esc(ans[k++])}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer ${i+1}">`)}</span><span class="fix"></span></div>`; }).join(''); }
+/* teacher marking rows: [html, key] */
+function MARK(id,items){ const el=$(id); el.classList.add('rows');
+  el.innerHTML=items.map(([t,k])=>`<div class="trow"><span class="st">${t}${k?` <span class="key" hidden>→ ${k}</span>`:''}</span><span class="mk"><button type="button" data-m="ok" aria-label="correct">✓</button><button type="button" data-m="no" aria-label="wrong">✗</button></span></div>`).join('');
+  el.querySelectorAll('.mk').forEach(m=>m.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const on=b.classList.contains(b.dataset.m); m.querySelectorAll('button').forEach(x=>x.classList.remove('ok','no')); if(!on) b.classList.add(b.dataset.m);
+    const n=el.querySelectorAll('.mk').length, ok=el.querySelectorAll('.mk .ok').length; setScore(id,ok,n); })); }
+function checkIt(id){ const el=$(id); let ok=0,n=0;
+  if(el.dataset.kind==='mc'){ el.querySelectorAll('.trow').forEach(r=>{ n++; const s=r.querySelector('.opt.sel'); r.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+      if(s){ if(s.textContent===r.dataset.ans){ s.classList.add('right'); ok++; } else s.classList.add('wrong'); } }); }
+  else { el.querySelectorAll('.trow').forEach(r=>{ const f=r.querySelector('.fix'); const fixes=[];
+      r.querySelectorAll('select.sel,input.gap').forEach(g=>{ n++; g.classList.remove('right','wrong'); const v=g.value.trim();
+        const good= g.tagName==='SELECT' ? v===g.dataset.ans : (v && isOk(v,g.dataset.ans));
+        g.classList.add(good?'right':'wrong'); if(good) ok++; else fixes.push(first(g.dataset.ans)); });
+      if(f) f.textContent= fixes.length? '✓ '+fixes.join(' / ') : ''; }); }
+  setScore(id,ok,n); }
+document.addEventListener('click',e=>{ const c=e.target.closest('[data-check]'); if(c) checkIt(c.dataset.check);
+  const k=e.target.closest('[data-key]'); if(k){ const show=k.dataset.open!=='1'; k.dataset.open=show?'1':''; $(k.dataset.key).querySelectorAll('.key').forEach(x=>x.hidden=!show); k.textContent=show?'Hide answers':'Show answers'; } });
+
+/* click-to-match: pairs [left, right] */
+function MATCH(id,pairs,wide){ const el=$(id); el.className='match'; let sel=null, done=0;
+  el.innerHTML=`<div class="col">${shuffle(pairs.map((p,i)=>[p[0],i])).map(([w,i])=>`<button type="button" class="mi w" data-i="${i}">${w}</button>`).join('')}</div><div class="col">${shuffle(pairs.map((p,i)=>[p[1],i])).map(([d,i])=>`<button type="button" class="mi" data-j="${i}">${d}</button>`).join('')}</div>`;
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ if(b.classList.contains('done')) return; el.querySelectorAll('[data-i]').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel=b; });
+  el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{ if(!sel||b.classList.contains('done')) return;
+    if(sel.dataset.i===b.dataset.j){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); done++; sel=null; setScore(id,done,pairs.length); }
+    else { b.classList.add('nope'); setTimeout(()=>b.classList.remove('nope'),320); } }); }
+/* shuffled deck */
+function DECK(list){ let d=[]; return ()=>{ if(!d.length) d=shuffle(list); return d.pop(); }; }
+/* countdown timer */
+function TIMER(dispId,secs){ let left=secs,t=null; const show=()=>{ $(dispId).textContent=left; $(dispId).classList.toggle('low',left<=5); };
+  return { start(s){ clearInterval(t); left=s||secs; show(); t=setInterval(()=>{ left--; show(); if(left<=0){ clearInterval(t); $(dispId).textContent='⏰'; } },1000); },
+    stop(){ clearInterval(t); }, reset(s){ clearInterval(t); left=s||secs; show(); } }; }
+/* ranking list with up/down buttons */
+function RANK(id,items){ const el=$(id); let order=items.slice();
+  const draw=()=>{ el.innerHTML=order.map((x,i)=>`<li><span>${x}</span><button type="button" data-u="${i}" aria-label="up" ${i?'':'disabled'}>↑</button><button type="button" data-d="${i}" aria-label="down" ${i<order.length-1?'':'disabled'}>↓</button></li>`).join('');
+    el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.u; [order[i-1],order[i]]=[order[i],order[i-1]]; draw(); });
+    el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.d; [order[i+1],order[i]]=[order[i],order[i+1]]; draw(); }); };
+  draw(); return ()=>order; }
+/* agree-o-meter: statements; two rows (student / teacher) */
+function AGREE(id,items){ const faces=[['😡','No way!'],['🙁','Disagree'],['😐','Not sure'],['🙂','Agree'],['😍','Totally!']];
+  $(id).innerHTML=items.map((s,i)=>`<div class="dcard"><span class="st">${s}</span>${['s','t'].map(w=>`<div><b style="font-size:13px;color:var(--${w==='s'?'red':'navy'})">${w==='s'?'Student':'Teacher'}</b><div class="scale" data-w="${w}">${faces.map(([e,l])=>`<button type="button"><span aria-hidden="true">${e}</span>${l}</button>`).join('')}</div></div>`).join('')}</div>`).join('');
+  $(id).querySelectorAll('.scale').forEach(sc=>sc.querySelectorAll('button').forEach(b=>b.onclick=()=>{ sc.querySelectorAll('button').forEach(x=>x.classList.remove(sc.dataset.w)); b.classList.add(sc.dataset.w); })); }
+
+(function(){
+  document.querySelectorAll('.g').forEach(w=>{ const t=()=>w.classList.toggle('on'); w.addEventListener('click',t); w.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); t(); } }); });
+  // 1 warm-up
+  const WU=DECK([['📚','How often do you read books?'],['🎮','How often do you play video games?'],['⏰','How often are you late for school?'],['🍕','How often do you eat pizza?'],['🙋','How often do you ask questions in class?'],['🎧','How often do you listen to music?']]);
+  $('wuNext').onclick=()=>{ const [e,q]=WU(); $('wuE').textContent=e; $('wuQ').textContent=q; };
+  // 2 dialogue questions
+  MC('dq',[["1 Does Kai like the school?",["No, he doesn't.","Yes, he does.","Yes, he is."],"Yes, he does."],["2 Does Kai have lunch at school?",["No, he doesn't.","Yes, he does.","No, he isn't."],"No, he doesn't."],["3 Does Kai's brother like maths?",["Yes, he does.","No, he isn't.","No, he doesn't."],"No, he doesn't."],["4 What time does Kai get up?",["at 7 o'clock","at 8 o'clock","at 9 o'clock"],"at 7 o'clock"],["5 How does Kai go to school?",["He walks.","by bike","by bus"],"by bus"]]);
+  // 3 practice
+  const DD=['Do','Does'];
+  SEL('dd',[["1 ___ you like English?",DD,'Do'],["2 ___ your brother play football?",DD,'Does'],["3 ___ Mia walk to school?",DD,'Does'],["4 ___ they have tests on Friday?",DD,'Do'],["5 ___ your teacher give a lot of homework?",DD,'Does'],["6 ___ we start at nine o'clock?",DD,'Do']]);
+  MC('sa',[["1 Do you like music? — Yes, …",["I'm.","I do.","I does."],"I do."],["2 Does Leo like maths? — Yes, …",["he does.","he do.","he is."],"he does."],["3 Do your parents speak English? — No, …",["they doesn't.","they aren't.","they don't."],"they don't."],["4 Does your mum work at a school? — No, …",["she don't.","she doesn't.","she isn't."],"she doesn't."],["5 Do you and your friend have lunch at school? — Yes, …",["we do.","we does.","we are."],"we do."]]);
+  const NN=["don't","doesn't"];
+  SEL('nn',[["1 I ___ like Mondays.",NN,"don't"],["2 Leo ___ do homework on Saturday.",NN,"doesn't"],["3 My sister ___ walk to school.",NN,"doesn't"],["4 We ___ have tests in art.",NN,"don't"],["5 They ___ use phones in class.",NN,"don't"],["6 Mia ___ ask a lot of questions.",NN,"doesn't"]]);
+  // ping-pong
+  const PQ=DECK([['👩','your mum / cook dinner','Does your mum cook dinner?'],['🧒','you / like chocolate','Do you like chocolate?'],['👨','your dad / play football','Does your dad play football?'],['👫','your friends / use TikTok','Do your friends use TikTok?'],['🐶','your dog / sleep a lot','Does your dog sleep a lot?'],['🧑','you / speak Spanish','Do you speak Spanish?'],['👵','your grandma / live in Ukraine','Does your grandma live in Ukraine?'],['👩‍🏫','your teacher / give tests','Does your teacher give tests?'],['🧒','you / watch films in English','Do you watch films in English?'],['👦','your brother / play video games','Does your brother play video games?']]);
+  $('pqNext').onclick=()=>{ const [e,p,q]=PQ(); $('pqE').textContent=e; $('pqP').textContent=p; $('pqA').textContent=q; $('pqA').hidden=true; };
+  $('pqShow').onclick=()=>{ $('pqA').hidden=false; };
+  // dice
+  const WHO=[['😀','you','Do you'],['👩','your mum','Does your mum'],['👨','your dad','Does your dad'],['🧒','your best friend','Does your best friend'],['👵','your grandma','Does your grandma'],['👫','your friends','Do your friends']];
+  const WHAT=[['🍕','like pizza'],['⚽','play football'],['⏰','get up early'],['📺','watch TV in the morning'],['🗣️','speak English'],['🐶','have a pet']];
+  let dn=0, dcur=false;
+  $('dRoll').onclick=()=>{ const a=WHO[Math.floor(Math.random()*6)], b=WHAT[Math.floor(Math.random()*6)]; $('d1E').textContent=a[0]; $('d1W').textContent=a[1]; $('d2E').textContent=b[0]; $('d2W').textContent=b[1]; $('diceQ').textContent=`${a[2]} ${b[1]}?`; $('diceQ').hidden=true; dcur=true; };
+  $('dShow').onclick=()=>{ $('diceQ').hidden=false; };
+  $('dOk').onclick=()=>{ if(!dcur) return; dcur=false; dn++; $('dS').textContent=dn+(dn===1?' good question':' good questions'); };
+  // in common
+  const CM=['like chocolate','play a sport','have a pet','like pizza','listen to music in bed','watch YouTube','read books','get up before eight','like Mondays','have a brother','speak Spanish','like cooking','play video games','drink tea','walk a lot'];
+  $('cm').innerHTML=CM.map(c=>`<button type="button" class="chip">${c}</button>`).join('');
+  const cmDraw=()=>{ const on=[...$('cm').querySelectorAll('.chip.on')].map(c=>c.textContent); $('cmN').textContent=`${Math.min(on.length,3)} / 3 things in common`+(on.length>=3?' 🎉':''); $('cmOut').textContent= on.length? 'We both '+on.join(', ')+'.' : 'Say: "We both like…"'; };
+  $('cm').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ c.classList.toggle('on'); cmDraw(); });
+  // 4 builder
+  const BO=["Do you like science?","Does she play the piano?","I don't have lunch at school.","He doesn't walk to school.","What time do you get up?","Do they have a lot of homework?","My friend doesn't like maths."];
+  let bi=-1, bout=[], order=[];
+  const seeded=a=>{ if(order.length!==a.length) order=shuffle(a.map((_,i)=>i)); return order.map(i=>a[i]); };
+  const boShow=()=>{ $('boOut').className='out'; $('boOut').innerHTML=bout.map(w=>`<span class="chip">${w}</span>`).join('');
+    const used=bout.slice(); $('boBank').innerHTML=seeded(BO[bi].split(' ')).map(w=>{ const k=used.indexOf(w); if(k>-1){ used.splice(k,1); return ''; } return `<button type="button" class="chip">${w}</button>`; }).join('');
+    $('boBank').querySelectorAll('button').forEach(b=>b.onclick=()=>{ bout.push(b.textContent); boShow(); }); };
+  $('boNext').onclick=()=>{ bi=(bi+1)%BO.length; bout=[]; order=[]; $('boMsg').textContent=`Sentence ${bi+1} / ${BO.length}`; boShow(); };
+  $('boUndo').onclick=()=>{ bout.pop(); boShow(); };
+  $('boCheck').onclick=()=>{ const ok=bout.join(' ')===BO[bi]; $('boOut').className='out '+(ok?'right':'wrong'); $('boMsg').textContent= ok? '✓ Great! Now say it.' : '✗ '+BO[bi]; };
+  $('boNext').click();
+  // 5 guess my teacher
+  const GT=['like pizza','have a pet','play an instrument','get up before seven','like cooking','speak Spanish','watch football','read books in bed','drink coffee'];
+  $('gt').innerHTML=GT.map((g,i)=>`<div class="grow"><span class="st">Do you ${g}?</span><span class="yn me" data-i="${i}"><span class="lbl">Guess</span><button type="button">Yes</button><button type="button">No</button></span><span class="yn te" data-i="${i}"><span class="lbl">Teacher</span><button type="button">Yes</button><button type="button">No</button></span></div>`).join('');
+  const gtScore=()=>{ let n=0; GT.forEach((_,i)=>{ const a=document.querySelector(`#gt .me[data-i="${i}"] .on`), b=document.querySelector(`#gt .te[data-i="${i}"] .on`); if(a&&b&&a.textContent===b.textContent) n++; }); $('gtScore').textContent='Correct guesses: '+n; };
+  const yn=(root,cb)=>root.querySelectorAll('.yn').forEach(r=>r.querySelectorAll('button').forEach(b=>b.onclick=()=>{ r.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); cb(); }));
+  yn($('gt'),gtScore);
+  // 6 secret student
+  const RS=[['🧑','Max',['likes maths',"doesn't like PE",'walks to school','has lunch at school','has a dog']],['👧','Lily',['likes art',"doesn't like maths",'goes by bus','has lunch at home','has a cat']],['👦','Omar',['likes PE',"doesn't like English",'goes by bike','has lunch at school',"doesn't have a pet"]],['👧','Sofia',['likes music',"doesn't like science",'walks to school','has lunch at home','has a dog']],['👦','Tom',['likes science',"doesn't like music",'goes by bus','has lunch at school','has a cat']],['👧','Nina',['likes English',"doesn't like art",'goes by bike','has lunch at home',"doesn't have a pet"]]];
+  $('roles').innerHTML=RS.map(([e,n,l])=>`<button type="button" class="role" data-n="${n}"><span class="top"><span class="e" aria-hidden="true">${e}</span><h4>${n}</h4></span><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></button>`).join('');
+  $('roles').querySelectorAll('.role').forEach(c=>c.onclick=()=>c.classList.toggle('out'));
+  let rsCur=null;
+  $('rsPick').onclick=()=>{ let x; do{ x=RS[Math.floor(Math.random()*RS.length)]; }while(x===rsCur); rsCur=x; $('roles').querySelectorAll('.role').forEach(c=>{ c.classList.remove('out'); c.classList.toggle('secret',c.dataset.n===rsCur[1]); }); $('rsMsg').textContent=`Secret: ${rsCur[1]}. Remember, then tap Hide.`; };
+  $('rsHide').onclick=()=>{ $('roles').querySelectorAll('.role').forEach(c=>c.classList.remove('secret')); $('rsMsg').textContent='Hidden! Ask your questions.'; };
+  $('rsReset').onclick=()=>{ $('roles').querySelectorAll('.role').forEach(c=>c.classList.remove('secret','out')); $('rsMsg').textContent=''; };
+  // 7 make it true
+  const MT=DECK([["You like Mondays.","No! I don't like Mondays."],["You have lunch at school.","No! I don't have lunch at school."],["Your best friend plays football.","No! She doesn't play football."],["Your mum speaks English.","No! She doesn't speak English."],["You get up at six o'clock.","No! I don't get up at six o'clock."],["Your teacher gives a lot of homework.","No! She doesn't give a lot of homework."],["You do homework on Sunday.","No! I don't do homework on Sunday."],["Your dad cooks dinner.","No! He doesn't cook dinner."],["You watch TV in the morning.","No! I don't watch TV in the morning."],["Your school starts at eight o'clock.","No! It doesn't start at eight o'clock."]]);
+  $('mtNext').onclick=()=>{ const [s,h]=MT(); $('mtS').textContent='“'+s+'”'; $('mtH').textContent=h; $('mtH').hidden=true; };
+  $('mtShow').onclick=()=>{ $('mtH').hidden=false; };
+  // 8 survey
+  const SV=[['like maths','likes'],['have a pet','has'],['walk to school','walks'],['play a sport','plays'],['read books','reads'],['get up early','gets']];
+  $('sv').innerHTML=SV.map(([v],i)=>`<div class="grow"><span class="st">Do you ${v}?</span><span class="yn me" data-i="${i}"><span class="lbl">Me</span><button type="button">Yes</button><button type="button">No</button></span><span class="yn te" data-i="${i}"><span class="lbl">Teacher</span><button type="button">Yes</button><button type="button">No</button></span></div>`).join('');
+  const svDraw=()=>{ const out=[]; SV.forEach(([v],i)=>{ const a=document.querySelector(`#sv .me[data-i="${i}"] .on`), b=document.querySelector(`#sv .te[data-i="${i}"] .on`); if(!a||!b) return; const m=a.textContent==='Yes', t=b.textContent==='Yes';
+      out.push( m&&t? `We both <b>${v}</b>.` : !m&&!t? `We <b>don't</b> ${v}.` : m? `I ${v}, but my teacher <b>doesn't</b>.` : `I <b>don't</b> ${v}, but my teacher <b>does</b>.`); });
+    $('svOut').innerHTML= out.length? out.join('<br>') : 'Answer the survey and your sentences appear here!'; };
+  yn($('sv'),svDraw);
+  // 9 exit
+  MC('exit',[["1. ___ you like art?",['Does','Do','Are'],'Do'],["2. ___ your sister play tennis?",['Does','Do','Is'],'Does'],["3. She ___ like maths.",["isn't","don't","doesn't"],"doesn't"],["4. Do you walk to school? — No, I ___.",["don't","doesn't","not"],"don't"],["5. He doesn't ___ lunch at school.",['has','have','having'],'have']]);
+})();
+</script>
