@@ -1,0 +1,757 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Digital Declutter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap">
+<style>
+:root{
+  --bg:#edf0f7;--surface:#f8f9fd;--surface2:#dde3f0;
+  --navy:#0d1b2e;--navy-mid:#1a2d4a;--navy-lt:#2a3f60;
+  --accent:#e8601e;--accent-lt:#ffb08a;--accent-dk:#b8420e;
+  --text:#1a1a2e;--text2:#4a5568;
+  --ok:#2a9e62;--err:#d94444;
+  --border:#c8d0e0;--radius:14px;--rad-sm:9px;
+  --shadow:0 2px 12px rgba(13,27,46,.10);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1b2e;--surface:#1a2d4a;--surface2:#1f3560;
+    --text:#e8ecf4;--text2:#99a8c0;--border:#2a3f60;
+    --shadow:0 2px 12px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1b2e;--surface:#1a2d4a;--surface2:#1f3560;
+  --text:#e8ecf4;--text2:#99a8c0;--border:#2a3f60;
+  --shadow:0 2px 12px rgba(0,0,0,.35);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.6;padding-inline:16px;}
+img{max-width:100%;border-radius:var(--rad-sm);display:block;}
+
+/* HEADER */
+.lesson-header{background:var(--navy);color:#fff;padding:2.2rem 1.5rem 1.8rem;text-align:center;position:relative;}
+.lesson-header h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.2;margin-bottom:.35rem;}
+.lesson-meta{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:.8rem;}
+.chip{background:rgba(255,255,255,.12);border-radius:999px;padding:.25rem .9rem;font-size:.78rem;letter-spacing:.03em;}
+.theme-btn{position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:999px;padding:.35rem .8rem;cursor:pointer;font-size:.82rem;}
+.theme-btn:hover{background:rgba(255,255,255,.25);}
+
+/* NAV */
+.sec-nav{display:flex;gap:.5rem;overflow-x:auto;padding:.6rem 0;scrollbar-width:none;position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border);margin-inline:-16px;padding-inline:16px;}
+.sec-nav::-webkit-scrollbar{display:none;}
+.nav-btn{flex-shrink:0;background:var(--surface);border:1.5px solid var(--border);color:var(--text2);border-radius:999px;padding:.35rem 1rem;font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s;}
+.nav-btn.active,.nav-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* SECTIONS */
+.lesson-sec{display:none;padding-block:1.5rem;}
+.lesson-sec.active{display:block;}
+.sec-hd{display:flex;align-items:center;gap:.7rem;margin-bottom:1.2rem;}
+.sec-num{background:var(--accent);color:#fff;border-radius:50%;width:2rem;height:2rem;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0;}
+.sec-title{font-size:1.25rem;font-weight:700;}
+
+/* CARDS */
+.card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:1.2rem;box-shadow:var(--shadow);margin-bottom:1rem;}
+.hook-card{background:var(--navy-mid);color:#fff;border-radius:var(--radius);padding:1.4rem;margin-bottom:1rem;overflow:hidden;position:relative;}
+.hook-img{width:100%;height:220px;object-fit:cover;border-radius:var(--rad-sm);margin-bottom:1rem;}
+.hook-stat{font-size:clamp(2rem,8vw,3.5rem);font-weight:800;color:var(--accent-lt);line-height:1;}
+.hook-label{font-size:.9rem;opacity:.8;margin-top:.3rem;}
+
+.q-list{list-style:none;display:flex;flex-direction:column;gap:.6rem;}
+.q-item{display:flex;gap:.6rem;align-items:flex-start;}
+.q-num{background:var(--accent);color:#fff;border-radius:50%;min-width:1.6rem;height:1.6rem;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.75rem;flex-shrink:0;margin-top:.1rem;}
+
+/* VOCAB */
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.75rem;margin-bottom:1rem;}
+.vocab-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rad-sm);padding:.9rem 1rem;}
+.vocab-word{font-weight:700;color:var(--accent);font-size:1rem;margin-bottom:.2rem;}
+.vocab-pos{font-size:.72rem;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem;}
+.vocab-def{font-size:.88rem;color:var(--text2);}
+.hl-btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:.4rem 1.1rem;font-size:.82rem;font-weight:600;cursor:pointer;margin-bottom:1rem;}
+.hl-btn:hover{background:var(--accent-dk);}
+mark.vh{background:#fbbf24;color:#1a1a2e;border-radius:3px;padding:0 .15em;}
+
+/* ARTICLE */
+.article-body{font-size:.95rem;line-height:1.75;}
+.article-body p{margin-bottom:.9rem;}
+.article-body strong{color:var(--accent);}
+.para-label{font-size:.72rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem;}
+
+/* COMPREHENSION */
+.comp-q{margin-bottom:1rem;}
+.comp-q p{font-weight:600;margin-bottom:.5rem;font-size:.93rem;}
+.opt-group{display:flex;flex-direction:column;gap:.35rem;}
+.opt-btn{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--rad-sm);padding:.45rem .9rem;text-align:left;cursor:pointer;font-size:.88rem;transition:all .15s;width:100%;}
+.opt-btn:hover{border-color:var(--accent);}
+.opt-btn.ok{background:#d1fae5;border-color:var(--ok);color:#065f46;}
+.opt-btn.err{background:#fee2e2;border-color:var(--err);color:#991b1b;}
+.opt-btn.ok[data-theme="dark"],.opt-btn.err[data-theme="dark"]{color:var(--text);}
+
+/* GRAMMAR */
+.pp-use{border-left:4px solid var(--accent);padding-left:1rem;margin-bottom:.9rem;}
+.pp-use-title{font-weight:700;color:var(--accent);font-size:.9rem;margin-bottom:.2rem;}
+.pp-example{font-size:.88rem;color:var(--text2);font-style:italic;}
+.formula-box{background:var(--navy);color:#fff;border-radius:var(--rad-sm);padding:.9rem 1.1rem;font-family:monospace;font-size:.88rem;margin:.7rem 0;}
+.ccq-item{margin-bottom:.7rem;}
+.ccq-item p{font-weight:600;font-size:.9rem;margin-bottom:.4rem;}
+.speak-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem;}
+.speak-card{background:var(--navy-mid);color:#fff;border-radius:var(--rad-sm);padding:.85rem 1rem;font-size:.88rem;}
+.speak-starter{font-weight:700;color:var(--accent-lt);margin-bottom:.2rem;}
+
+/* GAP-FILL */
+.gf-sent{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin-bottom:.6rem;font-size:.93rem;}
+.gf-sent input{border:1.5px solid var(--border);border-radius:var(--rad-sm);padding:.25rem .5rem;background:var(--surface);color:var(--text);font-size:.9rem;width:120px;outline:none;}
+.gf-sent input.ok{border-color:var(--ok);background:#d1fae5;color:#065f46;}
+.gf-sent input.err{border-color:var(--err);background:#fee2e2;}
+.word-bank{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem;}
+.wb-chip{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:.2rem .75rem;font-size:.8rem;cursor:pointer;user-select:none;}
+.wb-chip:hover{border-color:var(--accent);color:var(--accent);}
+
+/* LIKERT */
+.lk-stmt{margin-bottom:1.1rem;}
+.lk-stmt p{font-size:.93rem;font-weight:600;margin-bottom:.5rem;}
+.lk-scale{display:flex;gap:.4rem;flex-wrap:wrap;}
+.lk-opt{flex:1;min-width:50px;border:1.5px solid var(--border);border-radius:var(--rad-sm);padding:.35rem .3rem;text-align:center;font-size:.72rem;cursor:pointer;transition:all .15s;background:var(--surface);}
+.lk-opt:hover{border-color:var(--accent);}
+.lk-opt.sel{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* PROFILE CARDS */
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;margin-bottom:1rem;}
+.profile-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.profile-img{width:100%;height:160px;object-fit:cover;}
+.profile-body{padding:.85rem 1rem;}
+.profile-name{font-weight:700;font-size:.95rem;margin-bottom:.15rem;}
+.profile-tag{font-size:.72rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem;}
+.profile-quote{font-size:.85rem;color:var(--text2);font-style:italic;border-left:3px solid var(--accent);padding-left:.6rem;}
+
+/* BUTTONS */
+.btn{border:none;border-radius:var(--rad-sm);padding:.5rem 1.1rem;font-weight:600;font-size:.85rem;cursor:pointer;transition:all .15s;}
+.btn-check{background:var(--accent);color:#fff;}
+.btn-check:hover{background:var(--accent-dk);}
+.btn-reset{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-reset:hover{background:var(--border);}
+.btn-row{display:flex;gap:.6rem;margin-top:.8rem;flex-wrap:wrap;}
+.score-box{margin-top:.7rem;padding:.6rem .9rem;border-radius:var(--rad-sm);font-weight:600;font-size:.88rem;display:none;}
+.score-ok{background:#d1fae5;color:#065f46;border:1px solid var(--ok);}
+.score-err{background:#fee2e2;color:#991b1b;border:1px solid var(--err);}
+
+/* UTILITY */
+.instr{font-size:.88rem;color:var(--text2);margin-bottom:.85rem;}
+.section-label{font-size:.78rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem;}
+.divider{border:none;border-top:1px solid var(--border);margin:1.2rem 0;}
+@media(max-width:480px){
+  .vocab-grid{grid-template-columns:1fr;}
+  .speak-grid{grid-template-columns:1fr;}
+  .profile-grid{grid-template-columns:1fr;}
+}
+/* STAT REVEAL */
+.stat-row{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--rad-sm);padding:.85rem 1rem;margin-bottom:.6rem;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;}
+.stat-row .stat-q{flex:1;min-width:200px;font-size:.9rem;font-weight:600;}
+.stat-guess-input{border:1.5px solid var(--border);background:var(--surface);border-radius:var(--rad-sm);padding:.3rem .6rem;font-size:.9rem;color:var(--text);width:80px;text-align:center;outline:none;}
+.stat-rev-btn{background:var(--accent);color:#fff;border:none;border-radius:var(--rad-sm);padding:.3rem .9rem;font-size:.82rem;font-weight:700;cursor:pointer;}
+.stat-rev-btn:hover{background:var(--accent-dk);}
+.stat-answer{font-weight:800;color:var(--accent);font-size:1.05rem;min-width:60px;}
+/* MATCHING */
+.match-layout{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1rem;margin-bottom:.8rem;}
+.match-word{background:var(--surface2);border:2px solid var(--border);border-radius:var(--rad-sm);padding:.5rem .8rem;font-weight:700;font-size:.88rem;color:var(--accent);cursor:pointer;transition:all .15s;}
+.match-word.sel{border-color:var(--accent);background:rgba(232,96,30,.12);}
+.match-word.matched{border-color:var(--ok);background:#d1fae5;color:#065f46;cursor:default;pointer-events:none;}
+.match-def{background:var(--surface);border:2px solid var(--border);border-radius:var(--rad-sm);padding:.5rem .8rem;font-size:.82rem;line-height:1.45;cursor:pointer;transition:all .15s;}
+.match-def.sel{border-color:var(--accent);background:rgba(232,96,30,.06);}
+.match-def.matched{border-color:var(--ok);background:#d1fae5;color:#065f46;cursor:default;pointer-events:none;}
+.match-def.err{border-color:var(--err);background:#fee2e2;}
+@media(max-width:560px){.match-layout{grid-template-columns:1fr;}}
+
+/* SPEAKING TASKS */
+.speak-task{background:linear-gradient(135deg,var(--navy-lt),var(--navy-mid));color:#fff;border-radius:var(--radius);padding:1.3rem 1.4rem;margin-bottom:1rem;border:none;}
+.speak-task .st-badge{display:inline-flex;align-items:center;gap:.35rem;background:var(--accent);border-radius:999px;padding:.2rem .75rem;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.7rem;}
+.speak-task .st-title{font-weight:800;font-size:1rem;margin-bottom:.45rem;color:#fff;}
+.speak-task .st-instr{font-size:.88rem;opacity:.88;line-height:1.6;color:rgba(255,255,255,.9);}
+.speak-task .st-prompt{background:rgba(255,255,255,.12);border-radius:var(--rad-sm);padding:.65rem .9rem;margin-top:.7rem;font-style:italic;font-size:.88rem;border-left:3px solid var(--accent-lt);}
+.speak-task .st-role{display:inline-block;background:var(--accent);border-radius:var(--rad-sm);padding:.15rem .6rem;font-size:.75rem;font-weight:700;margin-right:.4rem;}
+.speak-task .st-role.b{background:rgba(255,255,255,.25);}
+/* Find Someone Who */
+.fsw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.6rem;}
+.fsw-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rad-sm);padding:.8rem .9rem;}
+.fsw-q{font-weight:600;font-size:.85rem;color:var(--navy);margin-bottom:.4rem;}
+:root[data-theme="dark"] .fsw-q,.fsw-q-dark{color:var(--accent-lt);}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .fsw-q{color:var(--accent-lt);}}
+.fsw-name{border-bottom:1.5px solid var(--border);font-size:.8rem;color:var(--text2);padding-bottom:.2rem;margin-top:.3rem;}
+.fsw-name::before{content:"Name: ";font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);opacity:.6;}
+/* Debate */
+.debate-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.2rem;margin-bottom:.8rem;}
+.debate-stmt{font-weight:700;font-size:.97rem;margin-bottom:.8rem;color:var(--text);}
+.debate-btns{display:flex;gap:.5rem;flex-wrap:wrap;}
+.debate-btn{border:2px solid var(--border);background:var(--surface2);border-radius:var(--rad-sm);padding:.4rem .9rem;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .15s;}
+.debate-btn:hover{border-color:var(--accent);}
+.debate-btn.agree.sel{background:#d1fae5;border-color:var(--ok);color:#065f46;}
+.debate-btn.disagree.sel{background:#fee2e2;border-color:var(--err);color:#991b1b;}
+.debate-btn.partly.sel{background:#fef3c7;border-color:#d97706;color:#92400e;}
+@media(max-width:480px){.fsw-grid{grid-template-columns:1fr;}}
+</style>
+
+<div class="lesson-header">
+  <button class="theme-btn" onclick="toggleTheme()">🌙 Theme</button>
+  <div style="font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;opacity:.6;margin-bottom:.4rem;">B1 · EFL Lesson</div>
+  <h1>Digital Declutter</h1>
+  <div class="lesson-meta">
+    <span class="chip">📱 Screen time</span>
+    <span class="chip">🗂 Present Perfect</span>
+    <span class="chip">60–75 min</span>
+  </div>
+</div>
+
+<nav class="sec-nav" id="secNav">
+  <button class="nav-btn active" onclick="goSec(1)">1 · Warm-Up</button>
+  <button class="nav-btn" onclick="goSec(2)">2 · Reading</button>
+  <button class="nav-btn" onclick="goSec(3)">3 · Vocabulary</button>
+  <button class="nav-btn" onclick="goSec(4)">4 · Grammar</button>
+  <button class="nav-btn" onclick="goSec(5)">5 · Discussion</button>
+</nav>
+
+<!-- ===== SECTION 1: WARM-UP ===== -->
+<section class="lesson-sec active" id="sec1">
+  <div class="sec-hd"><span class="sec-num">1</span><span class="sec-title">Warm-Up</span></div>
+
+  <div class="card">
+    <div class="section-label">Predict the Statistic</div>
+    <p class="instr">Write your guess in each box, then click <strong>Reveal</strong> to see the real number. How close were you?</p>
+
+    <div class="stat-row">
+      <div class="stat-q">How many times a day does the average person check their phone?</div>
+      <input class="stat-guess-input" id="sg0" type="number" placeholder="?">
+      <button class="stat-rev-btn" id="srb0" onclick="revealStat(0)">Reveal</button>
+      <span class="stat-answer" id="sa0" style="display:none;">96 times</span>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-q">How many browser tabs does the average person have open at once?</div>
+      <input class="stat-guess-input" id="sg1" type="number" placeholder="?">
+      <button class="stat-rev-btn" id="srb1" onclick="revealStat(1)">Reveal</button>
+      <span class="stat-answer" id="sa1" style="display:none;">7–8 tabs</span>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-q">How many emails does the average office worker receive per day?</div>
+      <input class="stat-guess-input" id="sg2" type="number" placeholder="?">
+      <button class="stat-rev-btn" id="srb2" onclick="revealStat(2)">Reveal</button>
+      <span class="stat-answer" id="sa2" style="display:none;">~121 emails</span>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-q">How many hours a day does the average person spend looking at screens?</div>
+      <input class="stat-guess-input" id="sg3" type="number" placeholder="?">
+      <button class="stat-rev-btn" id="srb3" onclick="revealStat(3)">Reveal</button>
+      <span class="stat-answer" id="sa3" style="display:none;">6–7 hours</span>
+    </div>
+
+    <p class="instr" style="margin-top:.8rem;">💬 Which statistic surprised you most? Do any of these match your own habits?</p>
+  </div>
+
+  <div style="text-align:right;margin-top:.5rem;">
+    <button class="btn btn-check" onclick="goSec(2)">Reading →</button>
+  </div>
+</section>
+
+<!-- ===== SECTION 2: READING ===== -->
+<section class="lesson-sec" id="sec2">
+  <div class="sec-hd"><span class="sec-num">2</span><span class="sec-title">Reading</span></div>
+
+  <div class="card">
+    <div style="font-size:1.1rem;font-weight:700;margin-bottom:.2rem;">Is Your Phone Stressing You Out?</div>
+    <div style="font-size:.78rem;color:var(--text2);margin-bottom:1rem;">— adapted from Digital Wellness Monthly</div>
+    <div class="article-body" id="articleBody">
+      <div class="para-label">A</div>
+      <p>Most people check their phones over 90 times a day. All that <strong>screen time</strong> adds up. Studies show that heavy phone users sleep worse, feel more anxious, and find it harder to concentrate. The problem is not the phone itself. The problem is the way we use it. Hundreds of <strong>notifications</strong> interrupt our day, our inboxes are full of messages we have never read, and our phones are packed with apps we downloaded once and have never opened again. In other words, our digital lives have become as cluttered as a messy room — and it is time to do something about it.</p>
+
+      <div class="para-label">B</div>
+      <p>The idea of a <strong>digital detox</strong> has become very popular in recent years. Many people <strong>mute</strong> notifications, <strong>unsubscribe</strong> from newsletters, and delete apps they no longer need. Experts say that even small changes can make a big difference. Turning off notifications from social media for just one week has been shown to reduce stress levels by up to 30 percent. The hardest part, most people say, is not the detox itself — it is making the changes stick.</p>
+
+      <div class="para-label">C</div>
+      <p>One particularly modern problem is <strong>doom-scrolling</strong> — the habit of reading bad news or negative posts late at night, even when you know it is making you feel worse. Psychologists say the brain looks for threats, so it is naturally drawn to negative information. Social media companies know this and design their apps to keep you scrolling. The simplest fix, researchers say, is to put your phone in a different room before you go to sleep. It sounds obvious, but very few people actually do it.</p>
+
+      <div class="para-label">D</div>
+      <p>Another growing trend is <strong>digital hoarding</strong>. Many people have thousands of photos on their phones that they have never looked at twice, or email inboxes containing tens of thousands of unread messages. But experts warn that chasing perfection can become its own source of stress. The goal is not a perfect digital life. The goal is a calmer one. Start small: delete ten photos you will never look at. Unsubscribe from one newsletter. Mute one noisy group chat. These tiny steps, repeated over time, really do add up.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Comprehension — Choose the best answer</div>
+    <p class="instr">Read the article, then answer the questions.</p>
+
+    <div class="comp-q" id="cq0">
+      <p>1. According to paragraph A, what is the main problem with how people use phones?</p>
+      <div class="opt-group">
+        <button class="opt-btn" onclick="pickComp(0,0)">a) Phones make people sleep less than eight hours.</button>
+        <button class="opt-btn" onclick="pickComp(0,1)">b) Digital life has become too full and disorganised.</button>
+        <button class="opt-btn" onclick="pickComp(0,2)">c) Phones are too expensive for most people.</button>
+        <button class="opt-btn" onclick="pickComp(0,3)">d) People do not know how to use apps correctly.</button>
+      </div>
+    </div>
+
+    <div class="comp-q" id="cq1">
+      <p>2. What does paragraph B say about turning off social media notifications?</p>
+      <div class="opt-group">
+        <button class="opt-btn" onclick="pickComp(1,0)">a) It is impossible for most people to do.</button>
+        <button class="opt-btn" onclick="pickComp(1,1)">b) It can reduce stress by up to 30 percent.</button>
+        <button class="opt-btn" onclick="pickComp(1,2)">c) It makes you check your phone more often.</button>
+        <button class="opt-btn" onclick="pickComp(1,3)">d) It only works if you do it for a whole month.</button>
+      </div>
+    </div>
+
+    <div class="comp-q" id="cq2">
+      <p>3. Why do people doom-scroll according to paragraph C?</p>
+      <div class="opt-group">
+        <button class="opt-btn" onclick="pickComp(2,0)">a) They enjoy reading negative information.</button>
+        <button class="opt-btn" onclick="pickComp(2,1)">b) Their phones run out of battery quickly.</button>
+        <button class="opt-btn" onclick="pickComp(2,2)">c) The brain is naturally drawn to threats, and apps use this.</button>
+        <button class="opt-btn" onclick="pickComp(2,3)">d) They are waiting for important messages.</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-check" onclick="checkComp()">Check answers</button>
+      <button class="btn btn-reset" onclick="resetComp()">Reset</button>
+    </div>
+    <div class="score-box" id="compScore"></div>
+  </div>
+
+  <div style="text-align:right;margin-top:.5rem;">
+    <button class="btn btn-check" onclick="goSec(3)">Vocabulary →</button>
+  </div>
+</section>
+
+<!-- ===== SECTION 3: VOCABULARY ===== -->
+<section class="lesson-sec" id="sec3">
+  <div class="sec-hd"><span class="sec-num">3</span><span class="sec-title">Vocabulary</span></div>
+
+  <div class="card">
+    <div class="section-label">Match the Word to the Definition</div>
+    <p class="instr">Click a word on the left, then click its matching definition on the right. All 8 words come from the article you just read.</p>
+    <div class="match-layout">
+      <div id="matchWordsDiv"></div>
+      <div id="matchDefsDiv"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-check" onclick="checkMatch2()">Check</button>
+      <button class="btn btn-reset" onclick="resetMatch2()">Reset</button>
+    </div>
+    <div class="score-box" id="matchScore"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Use the Words</div>
+    <p class="instr">Can you answer these questions using at least one vocabulary word each time?</p>
+    <ul class="q-list">
+      <li class="q-item"><span class="q-num">1</span><span>What is your <strong>screen time</strong> like? Have you ever checked your daily average?</span></li>
+      <li class="q-item"><span class="q-num">2</span><span>Have you ever felt <strong>overwhelmed</strong> by messages or notifications? What happened?</span></li>
+      <li class="q-item"><span class="q-num">3</span><span>Have you ever done anything to <strong>declutter</strong> your phone or computer?</span></li>
+    </ul>
+  </div>
+
+  <div style="text-align:right;margin-top:.5rem;">
+    <button class="btn btn-check" onclick="goSec(4)">Grammar →</button>
+  </div>
+</section>
+
+<!-- ===== SECTION 4: GRAMMAR ===== -->
+<section class="lesson-sec" id="sec4">
+  <div class="sec-hd"><span class="sec-num">4</span><span class="sec-title">Grammar: Present Perfect</span></div>
+
+  <div class="card">
+    <div class="section-label">Meaning — 3 uses</div>
+    <div class="pp-use">
+      <div class="pp-use-title">1 · Experience (ever/never)</div>
+      <div class="pp-example">"Have you <em>ever</em> done a digital detox?" — asking about life experience, no specific time</div>
+    </div>
+    <div class="pp-use">
+      <div class="pp-use-title">2 · Recent result (just/already/yet)</div>
+      <div class="pp-example">"I've <em>just</em> deleted 500 photos." — the action is finished and the result is relevant now</div>
+    </div>
+    <div class="pp-use">
+      <div class="pp-use-title">3 · Change over time (since/for)</div>
+      <div class="pp-example">"She's used that app <em>for</em> three years." — a situation that started in the past and continues now</div>
+    </div>
+
+    <hr class="divider">
+    <div class="section-label">Form</div>
+    <div class="formula-box">have / has + past participle<br><br>+ I <span style="color:#ffb08a">have</span> deleted the app.<br>− She <span style="color:#ffb08a">hasn't</span> checked her email yet.<br>? Have they ever done a digital detox?</div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Concept Check Questions (CCQs)</div>
+    <p class="instr">Choose the best answer.</p>
+
+    <div class="ccq-item" id="ccq0">
+      <p>1. "She has just turned off her notifications." — Is she still on her phone?</p>
+      <div class="opt-group">
+        <button class="opt-btn" onclick="pickCCQ(0,0)">a) Yes, she is on her phone right now.</button>
+        <button class="opt-btn" onclick="pickCCQ(0,1)">b) No, she did it recently and notifications are off now.</button>
+        <button class="opt-btn" onclick="pickCCQ(0,2)">c) We don't know — it happened long ago.</button>
+      </div>
+    </div>
+
+    <div class="ccq-item" id="ccq1">
+      <p>2. "I've never done a digital detox." — Do we know when the speaker decided this?</p>
+      <div class="opt-group">
+        <button class="opt-btn" onclick="pickCCQ(1,0)">a) Yes, it was last year.</button>
+        <button class="opt-btn" onclick="pickCCQ(1,1)">b) No, it refers to their whole life experience, with no time given.</button>
+        <button class="opt-btn" onclick="pickCCQ(1,2)">c) Yes, it was yesterday.</button>
+      </div>
+    </div>
+
+    <div class="ccq-item" id="ccq2">
+      <p>3. "He has had 6,000 unread emails for two years." — Does he still have them?</p>
+      <div class="opt-group">
+        <button class="opt-btn" onclick="pickCCQ(2,0)">a) No, he deleted them all.</button>
+        <button class="opt-btn" onclick="pickCCQ(2,1)">b) Yes, the situation started two years ago and is still the same.</button>
+        <button class="opt-btn" onclick="pickCCQ(2,2)">c) We don't know when it started.</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-check" onclick="checkCCQ()">Check</button>
+      <button class="btn btn-reset" onclick="resetCCQ()">Reset</button>
+    </div>
+    <div class="score-box" id="ccqScore"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Controlled Practice — Gap-fill</div>
+    <p class="instr">Complete the sentences using the <strong>Present Perfect</strong>. The verb (and any key word) is given in brackets.</p>
+    <div id="gfSents2"></div>
+    <div class="btn-row">
+      <button class="btn btn-check" onclick="checkGF2()">Check</button>
+      <button class="btn btn-reset" onclick="resetGF2()">Reset</button>
+    </div>
+    <div class="score-box" id="gf2Score"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Speaking Practice — Have you ever…?</div>
+    <p class="instr">Use the Present Perfect to answer each question. Try to add a detail or explain your answer.</p>
+    <div class="speak-grid">
+      <div class="speak-card"><div class="speak-starter">Have you ever…</div>…deleted a social media account? Why / why not?</div>
+      <div class="speak-card"><div class="speak-starter">Have you ever…</div>…switched your phone off for a whole day?</div>
+      <div class="speak-card"><div class="speak-starter">Have you recently…</div>…changed something about your phone habits?</div>
+      <div class="speak-card"><div class="speak-starter">How long have you…</div>…had your current phone?</div>
+      <div class="speak-card"><div class="speak-starter">Have you ever…</div>…felt better after spending less time online?</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 5: DISCUSSION ===== -->
+<section class="lesson-sec" id="sec5">
+  <div class="sec-hd"><span class="sec-num">5</span><span class="sec-title">Discussion</span></div>
+
+  <div class="card">
+    <div class="section-label">Real People, Real Stories</div>
+    <p class="instr">Read about three people's digital habits. Which person is most like you?</p>
+    <div class="profile-grid">
+      <div class="profile-card">
+        <img class="profile-img" src="data:image/jpeg;base64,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" alt="Neon heart — 0 likes">
+        <div class="profile-body">
+          <div class="profile-name">Maya, 26</div>
+          <div class="profile-tag">Quit social media</div>
+          <div class="profile-quote">"I've deleted Instagram and TikTok. I haven't posted anything for eight months. I sleep better and I've started reading again."</div>
+        </div>
+      </div>
+      <div class="profile-card">
+        <img class="profile-img" src="data:image/jpeg;base64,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" alt="Clean inbox">
+        <div class="profile-body">
+          <div class="profile-name">Tom, 34</div>
+          <div class="profile-tag">The declutter king</div>
+          <div class="profile-quote">"I've unsubscribed from over 200 newsletters this year. My inbox used to have thousands of emails. Now I feel much calmer."</div>
+        </div>
+      </div>
+      <div class="profile-card">
+        <img class="profile-img" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAAAAAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAoHCAkIBgoJCAkMCwoMDxoRDw4ODx8WGBMaJSEnJiQhJCMpLjsyKSw4LCMkM0Y0OD0/QkNCKDFITUhATTtBQj//2wBDAQsMDA8NDx4RER4/KiQqPz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz//wAARCAEYAZADASIAAhEBAxEB/8QAGwABAQEBAQEBAQAAAAAAAAAAAAECAwQFBgf/xAAtEAEBAAEDAwMDAwQDAQAAAAAAAQIDBBEhMUEFElETInEyYZEGFFKBBzOhsf/EABkBAQEBAQEBAAAAAAAAAAAAAAABAgMEBf/EACARAQEAAgICAwEBAAAAAAAAAAABAhEhMQNBEhMyImH/2gAMAwEAAhEDEQA/AP4yAAAAAAAAAAAAAAADUEioAABAgHgAACAAAAABAEFAAAABU4AECdwAAAAAAAABAFAAAAAAAAAAAAAAGp2IkVAAFFQggAAQUIgAAAEOAAAAgcoCwAEAAAAAABQQDyAACAKAAAAAAAAAAAAAAKsF4QEKAcAAKAIBAAAAAAAAAOAAAAQAAABQAAARQEUQEAUAAAAAAAAAAAAAAaCCAAAqACwAQgAAAAAAABAAAAAEAAUAPAKAiqDIvCAIqAgCgAAAAAAAAAAAAADUBUEAAAAAAWIQIAAAAAATsAAAAACAAqxFigoqxEUPAqIogyKiDICgAAAAAAAAAAAAADQQQFQAFiAAAAAAAAAAAAAIoAACKiwBqJGosAXgaZRReBWUaqM1WUaRBgBQAAAAAAAAAAAAABqHgEAACByk5vYFOV9sne9QEBQQAAABUAAAAAAPAIsAFjUZjeLURYLBuREFKhE8IqMtIipUHMAAAAAAAAAAAAAAABUAaTlFxnNQIs6RfwgAACosBAAFAEBYCCgIAAAAQIDUaxZjeLcRuRK1Cx0YtY4XwSdV8JWoyiowqMtIyrkAAAAAAAAAAAAAAAAsi443K8Sc193T2Wh6ZtMdzvsJqa+XXHRvbH45+aSbWPjTQz+n9TOe3Dxb5/DF48O263Oputa56t/EnafhwRAFBAUAQBQQFRUAgoAIAtABDwqAEIsBY6YucdMW8UdIWNSF7PRJw428sClYsbxYZb4Z4c62zWWkZVyBUEAAAAAAFQAVEABQWCwH77/iz0nb7je7z1PfYaeW222n7Mfqf55eZ+8n/wBflf6hxz0vWtzo5av1cMM77M52yx8X+H6WerZehf0Xo+m6NxmruedXVs7y5dp/Ej8Tq6mWrnc87bW8rqfF6PJMMcMZO2FQc3nAAFAAIAAAIqAvgPAAAAAAioAsSLAWOuHdzjrg6Ys11xWrjFr04zhwt5cuE8tWdUrnk6YsZeWa34YrlXRlFqMq5AIAAAAAACiIACgDUgEjWPRZGbl8IOuvq56mOMzyuVjiB2AAB4UBAAUAAAAAAJ2AAAAAEVAIqKo1HbBxxdJncfDpjwxXpxnRa8+O4s749P2dZrYWd+HoxzxscLjYmTNb5mU5jPhnJvBisVusVxrtGfCL4RmjkCsKgKogAAAAAAALI17pIz2iA1crUiEBoCIAKAAAAAAAQgABAAFAgcwATlQEVnnqCrOtRvT46kR0kkiVrGcpcW2Y51i9m8owy06aGfF9t7V6L2eLtXqwy92ErphlxpjKa5KxW6xUrUZRUZquYDDQICACgEAAAFhC/CCAKCxCA0QEFRYgKIoHgAAAABQB6dls9beavt0p0nfK9oslvEHmddLb62t/14Wz58PvbP0zZY286s1dTHvz2n+nq1tK44849cZ2dp4L7Z+T8zq7TU0p91n4jzXo+3u8bZ27PkXtl8MZY6pK5gjmq8iAqtcsKRHp0v0/7ay+GdH9EaydPTHtxyjm65Od7sVuM100MuLY50xvGUpLovT03uxWuWa3UiIvLNYVzVBlQAABQAABYB4RagAACooKAgAoBAAAUAXHHLPPHHGc5ZXiT5oI3jhcpf8Ax+nn9J/2+yw3O93UnuvFx05Lxfh87+12uO7z0dLWuOnJ9+pqWT+HX6rO2dsenene/ba+91NO57fb8e7rxzbeJHbZepbfY62Wc4+nuL10sJz9Odufz+3w6ae5y32GnsNC3T2Ghlcss8Z169L+bZOJa1uthssvSNXV1MNfb62OtMdthJPZlp8Xm297eXbHHU3ixvnl7L6Zp62lNTZZ2WzmXnu8mlr545Z6erl90vWPnbH1HX2Euhnb7L+m/DOvr3PXupLzb5+W/txuO52au+Xq3WrPdOfD5Wp0937121NS5TmvNnXDLLbWnNFRwaABQAHq0eunFyY2+XThqunpz1yxk510rFZrUYRqoy064XnH8K56d4vHy38tzplKCM1XMBFAAAAAAFnZFBAAAAFiANAIKgoACgAA9ew09eb3Rz09DU1LjnMuMcbfLjtsphrTPKc+3q/pHou60936do5W/fxZl/Lv4fHM/aZcTb4urvd9tPStbQ9Q0pJqanu0re/Dj6X6dhvtCbzX28z9uVmMvbKP0+42G33GeN1dPHOY3me7q9eE0dHCY2TidJJ0keueK75u4zcpp+emxx9nGnp46Wnj3knEfM9S1dH6f0rx9vax+i9V9Q2/0ctO4T8x+P3d0s7bJ1TyawmomP8AV5eDd/T1MJx+qeXjxyuP25dvD06kk7PNqdXgt5ddNWueVZ5om2RFRAAFAAd9DtXTJy0L1sdMm50zWKzVvdEGejNarNZaR0xvMc1l4WcDYz7k5NpEARQBAAUAAWIs7AICggACxFgKAgKkAFEBVxnOUk89FwwyzzxwwnOWV4kfr/RfRdlt5jrbm/V151nX7cb+3y6ePC50b9K2OOe0y0NbS05L07Pb6XtM9nra2NyxuNv2+3tHozzw08eMJJ+Hku89mWXXu+jxjJ/iXdfV1NxMMevePkb/ANRytuONeXc765c8V8fX3XfmsZ+WTpJi6bjcZZZW5V87W1+bXPW3Fy5eXLLmvFlntvp1ublcuWRzQUJ3EL3QBQAAAGsLxnK753r0cMZzlHXLo1Omb2zUERRmtIyrICgAAAAAAAAAC+EVAUBAAAVFAIAACgQEHXb5/T18M/8AG8vs6Pq9xnHl8F0x6z943M7j0sfpMPVPdOlc89z7uvL4Myyx7NTXz47un3Wzke7X3Hfq8GrqW3uxlqWudrlctlLerKoiANSAeEWotQRUQABQAHTRnOo6604yc9D9TrreK3Pyxf04oVGa0AIqVFQAAAAAAAABZ1ACxAQUAAAAgAoAACgAgLjlcbyCjtLMpzGLARUsYsBIiUBoWQt8QFRKgIsVAEAEABVdtHo6anXGg3OnO9uCAw2IAogAAA//2Q==" alt="Person scrolling at night">
+        <div class="profile-body">
+          <div class="profile-name">Sofia, 19</div>
+          <div class="profile-tag">Still working on it</div>
+          <div class="profile-quote">"I know I doom-scroll too much. I've tried to set screen time limits but I always go over them. It's really hard to stop."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Discussion Questions</div>
+    <ul class="q-list">
+      <li class="q-item"><span class="q-num">1</span><span>Which person's story do you relate to most? Why?</span></li>
+      <li class="q-item"><span class="q-num">2</span><span>Have you made any changes to your phone habits recently? Did it help?</span></li>
+      <li class="q-item"><span class="q-num">3</span><span>Do you think a full digital detox is realistic? Could you do it for one week?</span></li>
+    </ul>
+  </div>
+
+  <div class="speak-task">
+    <div class="st-badge">🎤 Free Speaking</div>
+    <div class="st-title">Talk for 90 seconds — without stopping</div>
+    <div class="st-instr">Choose one topic and speak. Your teacher will listen and ask follow-up questions.</div>
+    <div class="st-prompt">📌 Topic A: Describe your phone habits — when do you use it most and how does it make you feel?</div>
+    <div class="st-prompt" style="margin-top:.4rem;">📌 Topic B: Tell the story of a time technology felt overwhelming. What did you do?</div>
+    <div class="st-prompt" style="margin-top:.4rem;">📌 Topic C: Imagine a week without social media. What would be easy? What would be hard?</div>
+  </div>
+</section>
+
+</section>
+
+<script>
+// === THEME ===
+(function(){
+  try{var t=localStorage.getItem('dd_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}
+})();
+function toggleTheme(){
+  var r=document.documentElement;
+  var cur=r.getAttribute('data-theme');
+  var next=cur==='dark'?'light':'dark';
+  r.setAttribute('data-theme',next);
+  try{localStorage.setItem('dd_theme',next);}catch(e){}
+}
+
+// === NAV ===
+function revealStat(n){
+  document.getElementById('sa'+n).style.display='inline';
+  document.getElementById('srb'+n).style.display='none';
+}
+
+// === VOCABULARY MATCHING ===
+var matchWords2=["screen time","notification","to unsubscribe","doom-scrolling","digital detox","to declutter","overwhelmed","digital hoarding"];
+var matchDefs2=[
+  "the amount of time you spend looking at a phone, tablet or computer screen",
+  "a message or sound from your phone that tells you something has happened",
+  "to remove yourself from a mailing list so you stop receiving messages",
+  "endlessly scrolling through bad news online, unable to stop",
+  "a period when you deliberately stop using digital devices to feel better",
+  "to remove things you no longer need to make space and feel organised",
+  "having too many things to deal with and feeling unable to cope",
+  "keeping thousands of files, photos or emails that you never use, just in case"
+];
+var matchShuffled2=[];
+var matchSelected2=null;
+var matchPairs2={};
+
+function initMatch2(){
+  matchShuffled2=matchDefs2.map(function(d,i){return {def:d,origIdx:i};});
+  for(var i=matchShuffled2.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var tmp=matchShuffled2[i];matchShuffled2[i]=matchShuffled2[j];matchShuffled2[j]=tmp;
+  }
+  var wordsDiv=document.getElementById('matchWordsDiv');
+  var defsDiv=document.getElementById('matchDefsDiv');
+  if(!wordsDiv||!defsDiv)return;
+  wordsDiv.innerHTML='';defsDiv.innerHTML='';
+  matchWords2.forEach(function(w,i){
+    var el=document.createElement('div');
+    el.className='match-word';el.id='mw'+i;el.textContent=w;
+    el.onclick=function(){selectMatch2('word',i);};
+    wordsDiv.appendChild(el);
+  });
+  matchShuffled2.forEach(function(item,i){
+    var el=document.createElement('div');
+    el.className='match-def';el.id='md'+i;el.textContent=item.def;
+    el.onclick=function(){selectMatch2('def',i);};
+    defsDiv.appendChild(el);
+  });
+}
+
+function selectMatch2(type,idx){
+  if(type==='word'){
+    if(document.getElementById('mw'+idx).classList.contains('matched'))return;
+    if(matchSelected2&&matchSelected2.type==='word'){
+      document.getElementById('mw'+matchSelected2.idx).classList.remove('sel');
+    }
+    matchSelected2={type:'word',idx:idx};
+    document.getElementById('mw'+idx).classList.add('sel');
+  } else {
+    var defEl=document.getElementById('md'+idx);
+    if(defEl.classList.contains('matched'))return;
+    if(!matchSelected2||matchSelected2.type!=='word')return;
+    var wordIdx=matchSelected2.idx;
+    var defOrigIdx=matchShuffled2[idx].origIdx;
+    document.getElementById('mw'+wordIdx).classList.remove('sel');
+    matchSelected2=null;
+    if(defOrigIdx===wordIdx){
+      matchPairs2[wordIdx]=defOrigIdx;
+      document.getElementById('mw'+wordIdx).classList.add('matched');
+      defEl.classList.add('matched');
+    } else {
+      defEl.classList.add('err');
+      setTimeout(function(){defEl.classList.remove('err');},700);
+    }
+  }
+}
+
+function checkMatch2(){
+  var correct=Object.keys(matchPairs2).length;
+  var box=document.getElementById('matchScore');
+  box.style.display='block';
+  box.className='score-box '+(correct>=6?'score-ok':'score-err');
+  box.textContent=correct+' / 8 matched correctly'+(correct===8?' — Perfect!':' — Keep trying!');
+}
+
+function resetMatch2(){
+  matchPairs2={};matchSelected2=null;
+  document.getElementById('matchScore').style.display='none';
+  initMatch2();
+}
+
+function goSec(n){
+  document.querySelectorAll('.lesson-sec').forEach(function(s){s.classList.remove('active');});
+  if(n===3){setTimeout(initMatch2,50);}
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('sec'+n).classList.add('active');
+  document.querySelectorAll('.nav-btn')[n-1].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// === LIKERT helpers ===
+function pickWarm(stmt,val){
+  var row=document.querySelectorAll('#warmPoll .lk-stmt')[stmt].querySelectorAll('.lk-opt');
+  row.forEach(function(o,i){o.classList.toggle('sel',i===val);});
+}
+function pickEnd(stmt,val){
+  var row=document.querySelectorAll('#endPoll .lk-stmt')[stmt].querySelectorAll('.lk-opt');
+  row.forEach(function(o,i){o.classList.toggle('sel',i===val);});
+}
+
+// === VOCAB HIGHLIGHT ===
+var vocabWords=['screen time','notification','to unsubscribe','unsubscribe','digital detox','doom-scrolling','inbox zero','to mute','mute','digital hoarding'];
+var hlActive=false;
+function hlVocab(){
+  var art=document.getElementById('articleBody');
+  if(hlActive){
+    art.querySelectorAll('mark.vh').forEach(function(m){
+      var parent=m.parentNode;
+      parent.replaceChild(document.createTextNode(m.textContent),m);
+      parent.normalize();
+    });
+    hlActive=false;
+    return;
+  }
+  hlActive=true;
+  var paras=art.querySelectorAll('p');
+  paras.forEach(function(p){
+    var html=p.innerHTML;
+    vocabWords.forEach(function(w){
+      var re=new RegExp('(?<![\\w])'+w.replace(/[-\/\\^$*+?.()|[\]{}]/g,'\\$&')+'(?![\\w])','gi');
+      html=html.replace(re,function(m){return '<mark class="vh">'+m+'</mark>';});
+    });
+    p.innerHTML=html;
+  });
+}
+
+// === COMPREHENSION ===
+var compAns=[1,1,2];
+var compDone=false;
+function pickComp(q,opt){
+  if(compDone)return;
+  var btns=document.querySelectorAll('#cq'+q+' .opt-btn');
+  btns.forEach(function(b){b.classList.remove('sel');});
+  btns[opt].classList.add('sel');
+}
+function checkComp(){
+  var score=0;
+  for(var q=0;q<3;q++){
+    var btns=document.querySelectorAll('#cq'+q+' .opt-btn');
+    var sel=-1;
+    btns.forEach(function(b,i){if(b.classList.contains('sel'))sel=i;});
+    btns.forEach(function(b,i){
+      b.classList.remove('ok','err');
+      if(i===compAns[q])b.classList.add('ok');
+      else if(i===sel&&sel!==compAns[q])b.classList.add('err');
+    });
+    if(sel===compAns[q])score++;
+  }
+  compDone=true;
+  var box=document.getElementById('compScore');
+  box.style.display='block';
+  box.className='score-box '+(score>=2?'score-ok':'score-err');
+  box.textContent=score+' / 3 correct'+(score===3?' — Excellent!':(score>=2?' — Good try!':' — Review the article and try again.'));
+}
+function resetComp(){
+  compDone=false;
+  for(var q=0;q<3;q++){
+    document.querySelectorAll('#cq'+q+' .opt-btn').forEach(function(b){b.classList.remove('ok','err','sel');});
+  }
+  var box=document.getElementById('compScore');box.style.display='none';
+}
+
+// === CCQ ===
+var ccqAns=[1,1,1];
+function pickCCQ(q,opt){
+  var btns=document.querySelectorAll('#ccq'+q+' .opt-btn');
+  btns.forEach(function(b){b.classList.remove('sel');});
+  btns[opt].classList.add('sel');
+}
+function checkCCQ(){
+  var score=0;
+  for(var q=0;q<3;q++){
+    var btns=document.querySelectorAll('#ccq'+q+' .opt-btn');
+    var sel=-1;
+    btns.forEach(function(b,i){if(b.classList.contains('sel'))sel=i;});
+    btns.forEach(function(b,i){
+      b.classList.remove('ok','err');
+      if(i===ccqAns[q])b.classList.add('ok');
+      else if(i===sel&&sel!==ccqAns[q])b.classList.add('err');
+    });
+    if(sel===ccqAns[q])score++;
+  }
+  var box=document.getElementById('ccqScore');
+  box.style.display='block';
+  box.className='score-box '+(score>=2?'score-ok':'score-err');
+  box.textContent=score+' / 3 correct';
+}
+function resetCCQ(){
+  for(var q=0;q<3;q++){
+    document.querySelectorAll('#ccq'+q+' .opt-btn').forEach(function(b){b.classList.remove('ok','err','sel');});
+  }
+  document.getElementById('ccqScore').style.display='none';
+}
+
+// === GAP-FILL 2 (Grammar) ===
+var gfData2=[
+  {ans:"have never tried,have not tried",pre:"I ",cue:"never / try",post:" a full digital detox."},
+  {ans:"has just deleted",pre:"She ",cue:"just / delete",post:" all her old messages."},
+  {ans:"have been",pre:"We ",cue:"be",post:" doom-scrolling for two hours."},
+  {ans:"has unsubscribed",pre:"Tom ",cue:"unsubscribe",post:" from 200 newsletters this year."},
+  {ans:"ever switched,switched off",pre:"Have you ",cue:"ever / switch",post:" your phone off for a whole day?"},
+  {ans:"has not checked,hasn't checked",pre:"She ",cue:"not / check",post:" her email yet today."},
+];
+
+(function buildGF2(){
+  var sentsDiv=document.getElementById('gfSents2');
+  gfData2.forEach(function(item,idx){
+    var div=document.createElement('div');
+    div.className='gf-sent';
+    div.innerHTML='<span style="font-weight:600;min-width:1.3em;">'+(idx+1)+'.</span> '+item.pre+'<input id="gf2i'+idx+'" data-ans="'+item.ans+'" placeholder="\u2026"><span style="font-size:.8rem;color:var(--text2);font-style:italic;">('+item.cue+')</span>'+item.post;
+    sentsDiv.appendChild(div);
+  });
+})();
+
+function checkGF2(){
+  var score=0;
+  gfData2.forEach(function(item,idx){
+    var inp=document.getElementById('gf2i'+idx);
+    var alts=inp.getAttribute('data-ans').split(',').map(function(s){return s.trim().toLowerCase();});
+    var val=inp.value.trim().toLowerCase();
+    inp.classList.remove('ok','err');
+    if(alts.indexOf(val)>=0){inp.classList.add('ok');score++;}
+    else{inp.classList.add('err');}
+  });
+  var box=document.getElementById('gf2Score');
+  box.style.display='block';
+  box.className='score-box '+(score>=5?'score-ok':'score-err');
+  box.textContent=score+' / '+gfData2.length+' correct';
+}
+function resetGF2(){
+  gfData2.forEach(function(item,idx){
+    var inp=document.getElementById('gf2i'+idx);
+    inp.value='';inp.classList.remove('ok','err');
+  });
+  document.getElementById('gf2Score').style.display='none';
+}
+
+// Init match if starting at sec3
+if(document.getElementById('sec3').classList.contains('active')){initMatch2();}
+</script>
+
+</body></html>
