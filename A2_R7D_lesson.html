@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7D · English in Action</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root {
+  --accent:#E8653A; --accent-s:rgba(232,101,58,.13); --accent-d:#c9522a;
+  --teal:#1BBCB3; --teal-s:rgba(27,188,179,.13);
+  --purple:#7B4FD6; --purple-s:rgba(123,79,214,.13);
+  --yellow:#F9C23C; --yellow-s:rgba(249,194,60,.18);
+  --green:#22c55e; --green-s:rgba(34,197,94,.15);
+  --red:#ef4444; --red-s:rgba(239,68,68,.13);
+  --bg:#FAFAFA; --bg2:#F3F4F6; --card:#FFF;
+  --border:#E5E7EB; --text:#1A1A2E; --text2:#6B7280;
+  --shadow:0 2px 14px rgba(0,0,0,.07);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12121A; --bg2:#1E1E2D; --card:#1E1E2D;
+  --border:#2D2D3D; --text:#F0F0F8; --text2:#9CA3AF;
+  --shadow:0 2px 14px rgba(0,0,0,.3);
+}}
+:root[data-theme="dark"]{
+  --bg:#12121A; --bg2:#1E1E2D; --card:#1E1E2D;
+  --border:#2D2D3D; --text:#F0F0F8; --text2:#9CA3AF;
+  --shadow:0 2px 14px rgba(0,0,0,.3);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+h1,h2,h3,h4{font-family:'Nunito',sans-serif}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--accent) 0%,var(--accent-d) 100%);color:#fff;padding:1.8rem 1.5rem 1.5rem;position:relative}
+.hero .eyebrow{font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;opacity:.8;margin-bottom:.3rem}
+.hero h1{font-size:1.95rem;font-weight:900;line-height:1.1}
+.hero .sub{font-size:.88rem;opacity:.85;margin-top:.4rem}
+.theme-btn{position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center}
+
+/* TAB NAV */
+.tab-nav{display:flex;border-bottom:2px solid var(--border);overflow-x:auto;background:var(--card);position:sticky;top:0;z-index:20;scrollbar-width:none}
+.tab-nav::-webkit-scrollbar{display:none}
+.tab-btn{flex:none;padding:.65rem 1rem;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;border:none;background:none;color:var(--text2);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:color .2s,border-color .2s}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* PANELS */
+.tab-panel{display:none;max-width:820px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.tab-panel.active{display:block}
+
+/* EXERCISE CARDS */
+.ex-card{background:var(--card);border-radius:14px;border:1.5px solid var(--border);box-shadow:var(--shadow);padding:1.3rem 1.4rem 1.4rem;margin-bottom:1.2rem}
+.ex-hd{display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem}
+.ex-num{background:var(--accent);color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:.78rem;border-radius:8px;padding:.2rem .55rem;white-space:nowrap}
+.ex-num.teal{background:var(--teal)}
+.ex-num.purple{background:var(--purple)}
+.ex-num.yellow{background:var(--yellow);color:#333}
+.ex-title{font-family:'Nunito',sans-serif;font-weight:800;font-size:1.05rem}
+.ex-instr{color:var(--text2);font-size:.87rem;margin-bottom:.9rem;line-height:1.5}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:.35rem;padding:.5rem 1rem;border-radius:10px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;border:none;transition:opacity .2s,transform .1s}
+.btn:active{transform:scale(.97)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-ghost{background:var(--bg2);color:var(--text2)}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem}
+
+/* INPUTS */
+.gap-input{border:2px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:.9rem;padding:.3rem .6rem;width:120px;outline:none;transition:border-color .2s}
+.gap-input:focus{border-color:var(--accent)}
+.gap-input.correct{border-color:var(--green);background:var(--green-s)}
+.gap-input.wrong{border-color:var(--red);background:var(--red-s)}
+.gap-wide{width:160px}
+.score-badge{display:inline-flex;align-items:center;gap:.35rem;font-family:'Nunito',sans-serif;font-weight:700;font-size:.85rem;padding:.3rem .75rem;border-radius:20px;margin-top:.7rem}
+.score-badge.good{background:var(--green-s);color:#15803d}
+.score-badge.ok{background:var(--yellow-s);color:#92400e}
+.score-badge.bad{background:var(--red-s);color:#b91c1c}
+
+/* TRACK CARD */
+.track-card{background:var(--accent-s);border:1.5px solid var(--accent);border-radius:12px;padding:1rem 1.2rem;display:flex;align-items:center;gap:1rem;margin-bottom:1rem}
+.track-icon{font-size:2rem}
+.track-info .track-label{font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;color:var(--accent)}
+.track-info .track-sub{font-size:.8rem;color:var(--text2);margin-top:.15rem}
+
+/* COMPREHENSION QS */
+.cq-item{margin-bottom:.8rem}
+.cq-q{font-weight:600;font-size:.9rem;margin-bottom:.35rem}
+.cq-input{width:100%;border:2px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:.87rem;padding:.4rem .7rem;outline:none;transition:border-color .2s}
+.cq-input:focus{border-color:var(--accent)}
+
+/* TICK PHRASES */
+.tick-grid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+@media(max-width:520px){.tick-grid{grid-template-columns:1fr}}
+.tick-item{display:flex;align-items:center;gap:.5rem;background:var(--bg2);border-radius:8px;padding:.5rem .8rem;cursor:pointer;transition:background .15s}
+.tick-item:hover{background:var(--accent-s)}
+.tick-item input{accent-color:var(--accent);width:16px;height:16px;cursor:pointer;flex-shrink:0}
+.tick-item label{font-size:.84rem;cursor:pointer;line-height:1.3}
+
+/* CHALKBOARD */
+.chalkboard{background:#2a4035;border-radius:14px;padding:1.5rem;margin-bottom:1rem;border:3px solid #3d6050}
+.chalk-title{color:#a8d5b5;font-family:'Nunito',sans-serif;font-weight:900;font-size:1rem;text-align:center;margin-bottom:1.2rem;letter-spacing:.06em;text-transform:uppercase}
+.chalk-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:520px){.chalk-cols{grid-template-columns:1fr}}
+.chalk-col h4{color:#81c784;font-family:'Nunito',sans-serif;font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:.4rem;margin-bottom:.7rem}
+.chalk-phrase{color:#e8f5e9;font-size:.87rem;margin-bottom:.55rem;padding-left:.7rem;border-left:2px solid #4caf50;line-height:1.4}
+.chalk-phrase .opt{color:#a5d6a7;font-style:italic}
+
+/* SECTION LABEL */
+.sec-label{font-family:'Nunito',sans-serif;font-weight:800;font-size:.95rem;margin:1.4rem 0 .7rem;display:flex;align-items:center;gap:.5rem;color:var(--accent)}
+.sec-label::before{content:"";display:block;width:4px;height:1.1em;background:var(--accent);border-radius:2px}
+.sec-label.teal{color:var(--teal)}
+.sec-label.teal::before{background:var(--teal)}
+.sec-label.purple{color:var(--purple)}
+.sec-label.purple::before{background:var(--purple)}
+
+/* STRESS EXERCISE */
+.stress-phrase{margin-bottom:.9rem;padding:.85rem 1rem;background:var(--bg2);border-radius:10px}
+.stress-phrase .s-who{font-size:.7rem;color:var(--text2);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem}
+.stress-phrase .s-words{display:flex;flex-wrap:wrap;gap:.3rem}
+.s-word{padding:.25rem .4rem;border-radius:6px;cursor:pointer;font-size:.92rem;border:2px solid transparent;transition:all .15s;user-select:none}
+.s-word:hover{background:var(--accent-s);border-color:rgba(232,101,58,.4)}
+.s-word.marked{background:var(--accent);color:#fff;border-color:var(--accent)}
+.s-word.ok{background:var(--green-s);border-color:var(--green);color:var(--text)}
+.s-word.miss{background:var(--yellow-s);border-color:var(--yellow);color:var(--text)}
+.s-word.extra{background:var(--red-s);border-color:var(--red);color:var(--text)}
+.stress-legend{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:.8rem;font-size:.78rem}
+.stress-legend span{display:flex;align-items:center;gap:.3rem}
+.leg-box{width:14px;height:14px;border-radius:4px;border:2px solid}
+.leg-green{background:var(--green-s);border-color:var(--green)}
+.leg-yellow{background:var(--yellow-s);border-color:var(--yellow)}
+.leg-red{background:var(--red-s);border-color:var(--red)}
+
+/* CONVERSATION GAP-FILLS */
+.conv-block{margin-bottom:1.2rem;padding-bottom:1.2rem;border-bottom:1px solid var(--border)}
+.conv-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.conv-num{font-family:'Nunito',sans-serif;font-weight:800;font-size:.78rem;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem}
+.conv-line{display:flex;align-items:baseline;gap:.4rem;margin-bottom:.35rem;font-size:.9rem;flex-wrap:wrap}
+.spk{font-weight:700;color:var(--text2);min-width:1.2rem;font-size:.85rem}
+
+/* ROLE PLAY */
+.role-pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+@media(max-width:540px){.role-pair{grid-template-columns:1fr}}
+.role-card{border-radius:12px;padding:1rem 1.1rem}
+.role-card.sa{background:var(--teal-s);border:1.5px solid var(--teal)}
+.role-card.sb{background:var(--purple-s);border:1.5px solid var(--purple)}
+.role-card h4{font-family:'Nunito',sans-serif;font-weight:800;font-size:.93rem;margin-bottom:.6rem}
+.role-card.sa h4{color:var(--teal)}
+.role-card.sb h4{color:var(--purple)}
+.role-card ul{list-style:none;padding:0}
+.role-card li{font-size:.85rem;margin-bottom:.45rem;padding-left:1rem;position:relative;line-height:1.4}
+.role-card li::before{content:"▸";position:absolute;left:0;opacity:.6}
+.role-em{font-weight:600}
+
+/* SPEAK CARDS */
+.speak-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.85rem;margin-bottom:.8rem}
+.speak-card{background:var(--bg2);border-radius:12px;padding:.9rem 1rem;border-left:4px solid var(--accent)}
+.speak-card.teal{border-left-color:var(--teal)}
+.speak-card.purple{border-left-color:var(--purple)}
+.speak-card.yellow{border-left-color:var(--yellow)}
+.speak-q{font-size:.87rem;font-weight:500;line-height:1.45}
+.speak-hint{font-size:.77rem;color:var(--text2);margin-top:.35rem;font-style:italic}
+
+/* QUICK FIRE CARDS */
+.qf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.85rem}
+.qf-card{background:var(--accent);color:#fff;border-radius:12px;padding:1rem 1.1rem;cursor:pointer;min-height:90px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
+.qf-card:hover{transform:translateY(-2px)}
+.qf-card.teal-bg{background:var(--teal)}
+.qf-num{font-family:'Nunito',sans-serif;font-weight:900;font-size:1.3rem;opacity:.4;line-height:1}
+.qf-role{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;opacity:.8;margin:.3rem 0 .2rem}
+.qf-text{font-size:.88rem;font-weight:600;line-height:1.35}
+.qf-hidden{display:none}
+.qf-card.revealed .qf-front{display:none}
+.qf-card.revealed .qf-hidden{display:block}
+.qf-answer{font-size:.82rem;line-height:1.4;font-weight:600}
+.qf-answer em{font-style:normal;text-decoration:underline;text-decoration-color:rgba(255,255,255,.5)}
+
+/* DISCUSSION CARD */
+.disc-card{background:var(--accent-s);border:1.5px solid var(--accent);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1rem}
+.disc-card h4{font-family:'Nunito',sans-serif;font-weight:800;font-size:.9rem;color:var(--accent);margin-bottom:.6rem}
+.disc-card ol{padding-left:1.3rem}
+.disc-card li{font-size:.88rem;margin-bottom:.4rem;line-height:1.45}
+
+/* WARMUP CAFÉ CARDS */
+.warmup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.85rem;margin-bottom:1.2rem}
+.w-card{background:var(--card);border-radius:14px;border:1.5px solid var(--border);padding:1.3rem 1rem;text-align:center;box-shadow:var(--shadow)}
+.w-emoji{font-size:2.5rem;display:block;margin-bottom:.5rem}
+.w-label{font-family:'Nunito',sans-serif;font-weight:800;font-size:.9rem;margin-bottom:.35rem}
+.w-q{font-size:.82rem;color:var(--text2);line-height:1.45}
+
+/* MEMORY MATCH */
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem}
+@media(max-width:520px){.memory-grid{grid-template-columns:repeat(3,1fr)}}
+.mem-card{height:80px;perspective:600px;cursor:pointer}
+.mem-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .4s}
+.mem-card.flipped .mem-inner{transform:rotateY(180deg)}
+.mem-front,.mem-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:.4rem;text-align:center;font-size:.75rem;line-height:1.3}
+.mem-front{background:var(--accent);color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:1.3rem}
+.mem-back{background:var(--bg2);border:2px solid var(--border);transform:rotateY(180deg);color:var(--text)}
+.mem-card.matched .mem-front{background:var(--green)}
+.mem-card.matched .mem-back{border-color:var(--green);background:var(--green-s);color:#15803d;font-weight:600}
+.mem-stats{display:flex;gap:1rem;margin-bottom:.8rem;font-family:'Nunito',sans-serif;font-weight:700;font-size:.85rem}
+.mem-stat{background:var(--bg2);border-radius:8px;padding:.35rem .75rem}
+
+/* PHRASE SCRAMBLE */
+.scr-phrase-area{min-height:46px;background:var(--accent-s);border:2px dashed var(--accent);border-radius:10px;display:flex;flex-wrap:wrap;gap:.35rem;padding:.5rem .7rem;margin-bottom:.7rem;align-items:center}
+.scr-word-bank{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.7rem;min-height:40px}
+.word-chip{padding:.3rem .65rem;border-radius:8px;cursor:pointer;font-size:.88rem;border:2px solid var(--border);background:var(--card);color:var(--text);transition:all .15s;user-select:none}
+.word-chip:hover{border-color:var(--accent);background:var(--accent-s)}
+.word-chip.in-answer{background:var(--accent);color:#fff;border-color:var(--accent)}
+.scr-nav{display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem}
+.scr-counter{font-family:'Nunito',sans-serif;font-weight:700;font-size:.85rem;color:var(--text2)}
+.scr-feedback{font-family:'Nunito',sans-serif;font-weight:700;font-size:.88rem;padding:.35rem .75rem;border-radius:8px;display:inline-block}
+.scr-feedback.ok{background:var(--green-s);color:#15803d}
+.scr-feedback.bad{background:var(--red-s);color:#b91c1c}
+
+/* BINGO */
+.bingo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;max-width:420px;margin:0 auto .9rem}
+.bingo-cell{background:var(--bg2);border:2px solid var(--border);border-radius:10px;padding:.6rem .5rem;text-align:center;font-size:.8rem;cursor:pointer;line-height:1.35;transition:all .2s;min-height:60px;display:flex;align-items:center;justify-content:center}
+.bingo-cell:hover{border-color:var(--accent);background:var(--accent-s)}
+.bingo-cell.marked{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.bingo-cell.bingo-line{background:var(--green);border-color:var(--green);color:#fff}
+.bingo-banner{background:linear-gradient(135deg,var(--accent),var(--purple));color:#fff;border-radius:12px;padding:.9rem 1.2rem;text-align:center;font-family:'Nunito',sans-serif;font-weight:900;font-size:1.4rem;margin-bottom:.8rem;display:none}
+
+/* TIMER CHALLENGE */
+.timer-display{font-family:'Nunito',sans-serif;font-weight:900;font-size:3rem;text-align:center;color:var(--accent);line-height:1;margin:.5rem 0}
+.timer-display.urgent{color:var(--red)}
+.timer-track{background:var(--bg2);border-radius:20px;height:8px;overflow:hidden;margin-bottom:.8rem}
+.timer-fill{height:100%;background:var(--accent);border-radius:20px;transition:width .9s linear}
+.timer-fill.urgent{background:var(--red)}
+
+/* INFO GAP CARDS */
+.igap-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:540px){.igap-grid{grid-template-columns:1fr}}
+.igap-card{border-radius:12px;padding:1rem 1.1rem}
+.igap-card.sa{background:var(--teal-s);border:1.5px solid var(--teal)}
+.igap-card.sb{background:var(--purple-s);border:1.5px solid var(--purple)}
+.igap-card h4{font-family:'Nunito',sans-serif;font-weight:800;font-size:.9rem;margin-bottom:.7rem}
+.igap-card.sa h4{color:var(--teal)}
+.igap-card.sb h4{color:var(--purple)}
+.igap-menu{background:rgba(0,0,0,.06);border-radius:8px;padding:.6rem .8rem;font-size:.82rem;line-height:1.7}
+.igap-task{font-size:.82rem;line-height:1.5;margin-top:.5rem}
+.igap-task li{margin-bottom:.3rem}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">Unit 7D</div>
+  <h1>🍵 English in Action</h1>
+  <div class="sub">Goal: order food and drink in a café</div>
+  <button class="theme-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">🌙</button>
+</header>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('warmup',this)">☀️ Warm-up</button>
+  <button class="tab-btn" onclick="showTab('listening',this)">🎧 Listening</button>
+  <button class="tab-btn" onclick="showTab('language',this)">💬 Useful Language</button>
+  <button class="tab-btn" onclick="showTab('pronunciation',this)">🔊 Pronunciation</button>
+  <button class="tab-btn" onclick="showTab('practice',this)">✍️ Practice</button>
+  <button class="tab-btn" onclick="showTab('speaking',this)">🗣️ Speaking</button>
+  <button class="tab-btn" onclick="showTab('games',this)">🎮 Games</button>
+</nav>
+
+<!-- ═══════════════ WARM-UP ═══════════════ -->
+<div id="warmup" class="tab-panel active">
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num">Ex 1</span>
+      <span class="ex-title">Warm-up discussion</span>
+    </div>
+    <div class="ex-instr">Look at the questions. Discuss with a partner.</div>
+
+    <div class="warmup-grid">
+      <div class="w-card">
+        <span class="w-emoji">☕</span>
+        <div class="w-label">How often?</div>
+        <div class="w-q">How often do you buy food or drink from a café?</div>
+      </div>
+      <div class="w-card">
+        <span class="w-emoji">🏠</span>
+        <div class="w-label">In your country…</div>
+        <div class="w-q">Do people usually drink coffee in a café or take it out?</div>
+      </div>
+      <div class="w-card">
+        <span class="w-emoji">🪑</span>
+        <div class="w-label">Order style</div>
+        <div class="w-q">Do you usually sit and order at the table, or pay first and then sit down?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="disc-card">
+    <h4>💬 Talk about it</h4>
+    <ol>
+      <li>What's your favourite café? What do you usually order there?</li>
+      <li>What makes a perfect café? Think about: atmosphere, price, service, menu.</li>
+      <li>Do you prefer to eat in or take out? Why?</li>
+    </ol>
+  </div>
+
+</div>
+
+<!-- ═══════════════ LISTENING ═══════════════ -->
+<div id="listening" class="tab-panel">
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num">Ex 2a</span>
+      <span class="ex-title">Listen and answer</span>
+    </div>
+    <div class="ex-instr">Listen to Marguerite ordering in a café. Answer the questions.</div>
+
+    <div class="track-card">
+      <div class="track-icon">🎧</div>
+      <div class="track-info">
+        <div class="track-label">Track 7.15</div>
+        <div class="track-sub">Marguerite orders in a café</div>
+      </div>
+    </div>
+
+    <div class="cq-item">
+      <div class="cq-q">1. What food does Marguerite order?</div>
+      <input class="cq-input" type="text" placeholder="Write your answer…">
+    </div>
+    <div class="cq-item">
+      <div class="cq-q">2. What drink does she order?</div>
+      <input class="cq-input" type="text" placeholder="Write your answer…">
+    </div>
+    <div class="cq-item">
+      <div class="cq-q">3. Does she eat in or take out?</div>
+      <input class="cq-input" type="text" placeholder="Write your answer…">
+    </div>
+    <div class="cq-item">
+      <div class="cq-q">4. What does the waiter ask about the sandwich?</div>
+      <input class="cq-input" type="text" placeholder="Write your answer…">
+    </div>
+    <div class="cq-item">
+      <div class="cq-q">5. Does the waiter bring the food to her, or does she collect it?</div>
+      <input class="cq-input" type="text" placeholder="Write your answer…">
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num teal">Ex 2b</span>
+      <span class="ex-title">Listen again — tick the phrases you hear</span>
+    </div>
+    <div class="ex-instr">Listen to Track 7.15 again. Tick (✓) every phrase you hear Marguerite or the waiter use.</div>
+
+    <div style="margin-bottom:.7rem">
+      <strong style="font-size:.82rem;color:var(--teal)">👤 Customer phrases</strong>
+    </div>
+    <div class="tick-grid" style="margin-bottom:1rem">
+      <label class="tick-item"><input type="checkbox"><label>I'd like this sandwich, please.</label></label>
+      <label class="tick-item"><input type="checkbox"><label>Can I get a small cappuccino, please?</label></label>
+      <label class="tick-item"><input type="checkbox"><label>I'll have a latte, please.</label></label>
+      <label class="tick-item"><input type="checkbox"><label>How much is that?</label></label>
+      <label class="tick-item"><input type="checkbox"><label>Can I pay by card?</label></label>
+    </div>
+
+    <div style="margin-bottom:.7rem">
+      <strong style="font-size:.82rem;color:var(--accent)">🧑‍💼 Waiter phrases</strong>
+    </div>
+    <div class="tick-grid">
+      <label class="tick-item"><input type="checkbox"><label>Can I help?</label></label>
+      <label class="tick-item"><input type="checkbox"><label>Eat in or take out?</label></label>
+      <label class="tick-item"><input type="checkbox"><label>Would you like it hot or cold?</label></label>
+      <label class="tick-item"><input type="checkbox"><label>Any hot drinks with that?</label></label>
+      <label class="tick-item"><input type="checkbox"><label>Take a seat and I'll bring it over.</label></label>
+      <label class="tick-item"><input type="checkbox"><label>Anything else?</label></label>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════ USEFUL LANGUAGE ═══════════════ -->
+<div id="language" class="tab-panel">
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num">Useful Language</span>
+      <span class="ex-title">Ordering in a café</span>
+    </div>
+    <div class="ex-instr">Study the phrases. Which side do you prefer to practise — customer or waiter?</div>
+
+    <div class="chalkboard">
+      <div class="chalk-title">☕ Café Phrases</div>
+      <div class="chalk-cols">
+        <div class="chalk-col">
+          <h4>👤 Customer</h4>
+          <div class="chalk-phrase">I'd like <span class="opt">(this sandwich)</span>, please.</div>
+          <div class="chalk-phrase">Can I get / have <span class="opt">(a cappuccino)</span>, please?</div>
+          <div class="chalk-phrase">I'll have <span class="opt">(a latte)</span>, please.</div>
+          <div class="chalk-phrase">How much is that?</div>
+          <div class="chalk-phrase">Can I pay by card?</div>
+        </div>
+        <div class="chalk-col">
+          <h4>🧑‍💼 Waiter</h4>
+          <div class="chalk-phrase">Can I help?</div>
+          <div class="chalk-phrase">Eat in or take out?</div>
+          <div class="chalk-phrase">Would you like it hot or cold?</div>
+          <div class="chalk-phrase">Any hot drinks with that?</div>
+          <div class="chalk-phrase">Take a seat and I'll bring it over.</div>
+          <div class="chalk-phrase">Anything else?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num teal">Quick Check</span>
+      <span class="ex-title">Who says it?</span>
+    </div>
+    <div class="ex-instr">Click each phrase. Does the customer <strong>(C)</strong> or the waiter <strong>(A)</strong> say it? Check your answer.</div>
+    <div id="who-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.6rem"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="resetWho()">↺ Reset</button>
+    </div>
+  </div>
+
+  <div class="disc-card">
+    <h4>💬 Memory challenge</h4>
+    <ol>
+      <li>Cover the chalkboard. How many customer phrases can you remember?</li>
+      <li>Your partner says a waiter phrase — you respond as the customer.</li>
+      <li>Tell your partner: which phrase is the most useful for you? Why?</li>
+    </ol>
+  </div>
+
+</div>
+
+<!-- ═══════════════ PRONUNCIATION ═══════════════ -->
+<div id="pronunciation" class="tab-panel">
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num">Ex 3a</span>
+      <span class="ex-title">Word stress</span>
+    </div>
+    <div class="ex-instr">Listen to Track 7.16. Click the words you think are stressed (spoken louder / with more emphasis). Then check your answers.</div>
+
+    <div class="track-card">
+      <div class="track-icon">🔊</div>
+      <div class="track-info">
+        <div class="track-label">Track 7.16</div>
+        <div class="track-sub">Useful phrases — word stress</div>
+      </div>
+    </div>
+
+    <div class="stress-legend">
+      <span><span class="leg-box leg-green"></span> Correct</span>
+      <span><span class="leg-box leg-yellow"></span> Missed — stressed word</span>
+      <span><span class="leg-box leg-red"></span> Not stressed</span>
+    </div>
+
+    <div id="stress-container"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-accent" onclick="checkStress()">✓ Check</button>
+      <button class="btn btn-ghost" onclick="resetStress()">↺ Reset</button>
+    </div>
+    <div id="stress-result" style="margin-top:.6rem;font-family:'Nunito',sans-serif;font-weight:700;font-size:.88rem"></div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num teal">Ex 3b</span>
+      <span class="ex-title">Listen and repeat</span>
+    </div>
+    <div class="ex-instr">Listen to Track 7.16 again. Repeat each phrase, paying attention to the stressed words. Use the patterns you found above.</div>
+    <div class="disc-card" style="margin-top:.5rem">
+      <h4>🎙️ Practise with a partner</h4>
+      <ol>
+        <li>Say a phrase — your partner guesses if you're the customer or waiter.</li>
+        <li>Exaggerate the stress! Make stressed words very loud and long.</li>
+        <li>Record yourself saying 3 phrases. Listen back — does it sound natural?</li>
+      </ol>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════ PRACTICE ═══════════════ -->
+<div id="practice" class="tab-panel">
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num">Ex 4a</span>
+      <span class="ex-title">Complete the conversations</span>
+    </div>
+    <div class="ex-instr">Write one word in each gap. Use the Useful Language phrases to help you.</div>
+
+    <div class="conv-block">
+      <div class="conv-num">Conversation 1</div>
+      <div class="conv-line"><span class="spk">A:</span> <input class="gap-input ex4-input" data-ans="could,can" placeholder="…"> I have a large Americano, please?</div>
+      <div class="conv-line"><span class="spk">B:</span> Sure. Take a seat and I'll <input class="gap-input ex4-input" data-ans="bring" placeholder="…"> it over.</div>
+    </div>
+
+    <div class="conv-block">
+      <div class="conv-num">Conversation 2</div>
+      <div class="conv-line"><span class="spk">A:</span> Any hot <input class="gap-input ex4-input" data-ans="drinks" placeholder="…"> with that?</div>
+      <div class="conv-line"><span class="spk">B:</span> Yes, a tea, please.</div>
+    </div>
+
+    <div class="conv-block">
+      <div class="conv-num">Conversation 3</div>
+      <div class="conv-line"><span class="spk">A:</span> Can I <input class="gap-input ex4-input" data-ans="help" placeholder="…">?</div>
+      <div class="conv-line"><span class="spk">B:</span> I'd <input class="gap-input ex4-input" data-ans="like" placeholder="…"> this sandwich, please.</div>
+      <div class="conv-line"><span class="spk">A:</span> Would you like it <input class="gap-input ex4-input" data-ans="hot" placeholder="…"> or cold?</div>
+      <div class="conv-line"><span class="spk">B:</span> Cold, please.</div>
+    </div>
+
+    <div class="conv-block">
+      <div class="conv-num">Conversation 4</div>
+      <div class="conv-line"><span class="spk">A:</span> Can I <input class="gap-input ex4-input" data-ans="have,get" placeholder="…"> a chicken salad, please?</div>
+      <div class="conv-line"><span class="spk">B:</span> Sure. Eat in or <input class="gap-input ex4-input" data-ans="take" placeholder="…"> out?</div>
+    </div>
+
+    <div class="conv-block">
+      <div class="conv-num">Conversation 5</div>
+      <div class="conv-line"><span class="spk">A:</span> How <input class="gap-input ex4-input" data-ans="much" placeholder="…"> is that?</div>
+      <div class="conv-line"><span class="spk">B:</span> Two pounds, please.</div>
+      <div class="conv-line"><span class="spk">A:</span> Can I <input class="gap-input ex4-input" data-ans="pay" placeholder="…"> by card?</div>
+      <div class="conv-line"><span class="spk">B:</span> Yes, of course.</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-accent" onclick="checkEx4()">✓ Check answers</button>
+      <button class="btn btn-ghost" onclick="resetEx4()">↺ Reset</button>
+    </div>
+    <div id="ex4-result"></div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num teal">Ex 4b</span>
+      <span class="ex-title">Listen and check</span>
+    </div>
+    <div class="ex-instr">Listen to Track 7.17 to check your answers to 4a.</div>
+    <div class="track-card" style="margin-bottom:0">
+      <div class="track-icon">🎧</div>
+      <div class="track-info">
+        <div class="track-label">Track 7.17</div>
+        <div class="track-sub">Conversations 1–5 — full versions</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num purple">Ex 4c</span>
+      <span class="ex-title">Practise in pairs</span>
+    </div>
+    <div class="ex-instr">Work with a partner. Practise conversations 1–5. Then swap roles and practise again.</div>
+    <div class="disc-card" style="margin-top:.4rem">
+      <h4>🔄 Tip</h4>
+      <ol>
+        <li>Practise without looking at the page — just the gapped words!</li>
+        <li>Try changing the food or drink in each conversation.</li>
+        <li>Add one extra phrase to each conversation (e.g. "Anything else?").</li>
+      </ol>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════ SPEAKING ═══════════════ -->
+<div id="speaking" class="tab-panel">
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num">Ex 5</span>
+      <span class="ex-title">Role play</span>
+    </div>
+    <div class="ex-instr">Work with a partner. Student A reads situation 1 — Student B reads situation 1. Do the role play. Then swap cards for situation 2.</div>
+
+    <div class="sec-label">🎭 Situation 1</div>
+    <div class="role-pair">
+      <div class="role-card sa">
+        <h4>Student A — Customer</h4>
+        <ul>
+          <li>Order a <span class="role-em">hot chicken sandwich</span></li>
+          <li>Order a <span class="role-em">glass of water</span> and a <span class="role-em">cup of tea</span></li>
+          <li>Ask how much it is</li>
+          <li>Ask if you can pay by card</li>
+        </ul>
+      </div>
+      <div class="role-card sb">
+        <h4>Student B — Café worker</h4>
+        <ul>
+          <li>Welcome the customer and take the order</li>
+          <li>Ask: eat in or take out?</li>
+          <li>Ask: hot or cold?</li>
+          <li>Tell the customer to take a seat</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec-label">🎭 Situation 2</div>
+    <div class="role-pair">
+      <div class="role-card sa">
+        <h4>Student A — Café worker</h4>
+        <ul>
+          <li>Take the customer's order</li>
+          <li>Ask how they want to pay (card or cash?)</li>
+          <li>Ask: small or large coffee?</li>
+          <li>Offer something extra (e.g. a snack)</li>
+        </ul>
+      </div>
+      <div class="role-card sb">
+        <h4>Student B — Customer</h4>
+        <ul>
+          <li>Order a <span class="role-em">coffee</span>, an <span class="role-em">apple</span>, and a <span class="role-em">salad</span></li>
+          <li>Ask for the coffee <span class="role-em">without milk or sugar</span></li>
+          <li>Say you want to eat in but would like a <span class="role-em">take-out cup</span> for the coffee</li>
+          <li>Ask for the total price</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num teal">Extra</span>
+      <span class="ex-title">Quick Fire — What do you say?</span>
+    </div>
+    <div class="ex-instr">Click a card to see the situation. What would you say? Answer out loud, then click again to see a model answer.</div>
+    <div class="qf-grid" id="qf-grid"></div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num purple">Extra</span>
+      <span class="ex-title">Order Race — 4 Scenario Cards</span>
+    </div>
+    <div class="ex-instr">Work in pairs. Take a scenario card. Create a full dialogue (at least 6 lines). Use as many Useful Language phrases as possible. The pair with the most phrases wins!</div>
+    <div class="speak-grid">
+      <div class="speak-card">
+        <div class="speak-q">🌱 You are a vegan customer. Order breakfast.</div>
+        <div class="speak-hint">Ask what's in the food. Check there's no milk, butter or eggs.</div>
+      </div>
+      <div class="speak-card teal">
+        <div class="speak-q">📱 You can only pay by card and the minimum is £5. Order something.</div>
+        <div class="speak-hint">Check prices. Make sure your total is enough.</div>
+      </div>
+      <div class="speak-card purple">
+        <div class="speak-q">⏰ You are in a hurry. You need your order in 2 minutes.</div>
+        <div class="speak-hint">Ask what's fastest. Decide quickly.</div>
+      </div>
+      <div class="speak-card yellow">
+        <div class="speak-q">👫 You're ordering for yourself AND a friend who is waiting outside.</div>
+        <div class="speak-hint">Your friend wants tea and a muffin — but you're not sure of the exact order.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num yellow" style="color:#333">Extra</span>
+      <span class="ex-title">Café Culture — Discussion</span>
+    </div>
+    <div class="ex-instr">Discuss these questions with your partner. Use your own experience and ideas.</div>
+    <div class="speak-grid">
+      <div class="speak-card">
+        <div class="speak-q">Is tipping in cafés common in your country? How much do people usually tip?</div>
+      </div>
+      <div class="speak-card teal">
+        <div class="speak-q">Do you think café staff in your country are usually friendly? Give an example.</div>
+      </div>
+      <div class="speak-card purple">
+        <div class="speak-q">If you owned a café, what would it be like? What would you serve?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num teal">Extra</span>
+      <span class="ex-title">Information Gap — Help each other order!</span>
+    </div>
+    <div class="ex-instr">Don't show your card to your partner. Student A has the menu. Student B has the order. Ask and answer to complete the task.</div>
+    <div class="igap-grid">
+      <div class="igap-card sa">
+        <h4>Student A — You have the MENU</h4>
+        <div class="igap-menu">
+          ☕ Espresso &nbsp;£2.00<br>
+          ☕ Cappuccino (S) £3.00 / (L) £3.80<br>
+          🍵 Tea &nbsp;£1.80<br>
+          🥐 Croissant &nbsp;£2.50<br>
+          🥪 Chicken sandwich &nbsp;£5.50<br>
+          🥗 Caesar salad &nbsp;£6.00<br>
+          🍰 Carrot cake &nbsp;£3.20<br>
+          💳 Card payment: min. £3
+        </div>
+        <ul class="igap-task">
+          <li>Answer Student B's questions about the menu.</li>
+          <li>Ask: "Eat in or take out?" and "Anything else?"</li>
+          <li>Tell them the total price.</li>
+        </ul>
+      </div>
+      <div class="igap-card sb">
+        <h4>Student B — You have the ORDER</h4>
+        <div class="igap-menu">
+          You want to order:<br>
+          • A <strong>large cappuccino</strong> — but ask if they have oat milk<br>
+          • Something to <strong>eat with it</strong> — not too expensive (under £4)<br>
+          • You want to <strong>eat in</strong><br>
+          • You only have <strong>£7 in cash</strong> — check if that's enough!
+        </div>
+        <ul class="igap-task">
+          <li>Ask about oat milk.</li>
+          <li>Ask what food options are under £4.</li>
+          <li>Ask the total price before you decide to pay.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num purple">Extra</span>
+      <span class="ex-title">⏱ 60-Second Phrase Challenge</span>
+    </div>
+    <div class="ex-instr">How many café phrases can you say in 60 seconds? Start the timer and go!</div>
+    <div class="timer-display" id="timerDisplay">60</div>
+    <div class="timer-track"><div class="timer-fill" id="timerFill" style="width:100%"></div></div>
+    <div class="btn-row" style="justify-content:center;margin-bottom:.8rem">
+      <button class="btn btn-accent" id="timerStartBtn" onclick="startTimer()">▶ Start</button>
+      <button class="btn btn-ghost" onclick="resetTimer()">↺ Reset</button>
+    </div>
+    <div id="timerMsg" style="text-align:center;font-family:'Nunito',sans-serif;font-weight:700;font-size:.88rem;color:var(--text2)">Press Start — say as many phrases as you can!</div>
+    <div class="disc-card" style="margin-top:.8rem">
+      <h4>🏆 Score yourself</h4>
+      <ol>
+        <li>1–4 phrases: good start! Try again.</li>
+        <li>5–8 phrases: well done!</li>
+        <li>9+ phrases: café expert! 🌟</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num">Extra</span>
+      <span class="ex-title">🚶 Mingle — Find Someone Who…</span>
+    </div>
+    <div class="ex-instr">Walk around the class. Ask your classmates the questions below. Write a name for each one. Use full sentences!</div>
+    <div style="display:grid;grid-template-columns:1fr;gap:.5rem">
+      <div style="background:var(--bg2);border-radius:10px;padding:.65rem 1rem;display:flex;gap:.8rem;align-items:center;font-size:.87rem">
+        <span style="font-size:1.3rem">☕</span>
+        <span style="flex:1">…goes to a café <strong>at least once a week</strong>.</span>
+        <input type="text" placeholder="Name…" style="border:2px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:.82rem;padding:.25rem .5rem;width:100px;outline:none">
+      </div>
+      <div style="background:var(--bg2);border-radius:10px;padding:.65rem 1rem;display:flex;gap:.8rem;align-items:center;font-size:.87rem">
+        <span style="font-size:1.3rem">🥛</span>
+        <span style="flex:1">…always orders coffee <strong>without milk</strong>.</span>
+        <input type="text" placeholder="Name…" style="border:2px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:.82rem;padding:.25rem .5rem;width:100px;outline:none">
+      </div>
+      <div style="background:var(--bg2);border-radius:10px;padding:.65rem 1rem;display:flex;gap:.8rem;align-items:center;font-size:.87rem">
+        <span style="font-size:1.3rem">🏠</span>
+        <span style="flex:1">…prefers to <strong>take food out</strong> rather than eat in.</span>
+        <input type="text" placeholder="Name…" style="border:2px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:.82rem;padding:.25rem .5rem;width:100px;outline:none">
+      </div>
+      <div style="background:var(--bg2);border-radius:10px;padding:.65rem 1rem;display:flex;gap:.8rem;align-items:center;font-size:.87mm">
+        <span style="font-size:1.3rem">💳</span>
+        <span style="flex:1">…<strong>always pays by card</strong>, never cash.</span>
+        <input type="text" placeholder="Name…" style="border:2px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:.82rem;padding:.25rem .5rem;width:100px;outline:none">
+      </div>
+      <div style="background:var(--bg2);border-radius:10px;padding:.65rem 1rem;display:flex;gap:.8rem;align-items:center;font-size:.87rem">
+        <span style="font-size:1.3rem">🍰</span>
+        <span style="flex:1">…always orders <strong>something to eat</strong> with their drink.</span>
+        <input type="text" placeholder="Name…" style="border:2px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:.82rem;padding:.25rem .5rem;width:100px;outline:none">
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════ GAMES ═══════════════ -->
+<div id="games" class="tab-panel">
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num">Game 1</span>
+      <span class="ex-title">🔀 Phrase Scramble</span>
+    </div>
+    <div class="ex-instr">The words of a café phrase are scrambled. Click the words <strong>in the correct order</strong> to build the phrase. Then check!</div>
+    <div class="scr-nav">
+      <button class="btn btn-ghost" onclick="scrPrev()" id="scrPrevBtn" style="padding:.35rem .7rem">◀</button>
+      <span class="scr-counter" id="scrCounter">1 / 6</span>
+      <button class="btn btn-ghost" onclick="scrNext()" id="scrNextBtn" style="padding:.35rem .7rem">▶</button>
+    </div>
+    <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:.82rem;color:var(--text2);margin-bottom:.5rem" id="scrWho"></div>
+    <div style="font-size:.8rem;color:var(--text2);margin-bottom:.4rem">👇 Build the sentence here (click to remove):</div>
+    <div class="scr-phrase-area" id="scrAnswer"></div>
+    <div style="font-size:.8rem;color:var(--text2);margin-bottom:.4rem">Word bank (click to add):</div>
+    <div class="scr-word-bank" id="scrBank"></div>
+    <div class="btn-row">
+      <button class="btn btn-accent" onclick="checkScramble()">✓ Check</button>
+      <button class="btn btn-ghost" onclick="clearScramble()">✕ Clear</button>
+    </div>
+    <div id="scrFeedback" style="margin-top:.6rem"></div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num purple">Game 2</span>
+      <span class="ex-title">🎯 Café Bingo</span>
+    </div>
+    <div class="ex-instr">Do a role-play with your partner. Each time you use one of the phrases below, click it to mark it. <strong>Get 3 in a row</strong> (across, down, or diagonal) — shout BINGO! 🎉</div>
+    <div class="bingo-banner" id="bingoBanner">🎉 BINGO! Well done! 🎉</div>
+    <div class="bingo-grid" id="bingoGrid"></div>
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn btn-accent" onclick="buildBingo()">↺ New Card</button>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-hd">
+      <span class="ex-num yellow" style="color:#333">Game 3</span>
+      <span class="ex-title">🗣️ Conversation Ladder</span>
+    </div>
+    <div class="ex-instr">Work in a group. Build a café conversation one line at a time — each person adds the next line. The conversation must make sense! Use the first line to start.</div>
+    <div style="background:var(--accent);color:#fff;border-radius:10px;padding:.7rem 1rem;font-size:.9rem;font-weight:600;margin-bottom:.8rem">
+      Waiter: "Good morning! Can I help you?"
+    </div>
+    <textarea style="width:100%;border:2px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:.87rem;padding:.6rem .8rem;min-height:160px;outline:none;resize:vertical;line-height:1.6" placeholder="Customer: I'd like…&#10;Waiter: …&#10;Customer: …&#10;(keep going!)"></textarea>
+    <div class="disc-card" style="margin-top:.7rem">
+      <h4>🏆 Challenges</h4>
+      <ol>
+        <li><strong>Short:</strong> Make a 6-line conversation (3 turns each).</li>
+        <li><strong>Medium:</strong> Include a problem — e.g. the item is sold out.</li>
+        <li><strong>Hard:</strong> Make a 10-line conversation and use ALL 11 Useful Language phrases!</li>
+      </ol>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── THEME ──
+function toggleTheme() {
+  var root = document.documentElement;
+  var current = root.getAttribute('data-theme');
+  var btn = document.getElementById('themeBtn');
+  if (current === 'dark') {
+    root.setAttribute('data-theme', 'light');
+    btn.textContent = '🌙';
+  } else {
+    root.setAttribute('data-theme', 'dark');
+    btn.textContent = '☀️';
+  }
+}
+
+// ── TABS ──
+function showTab(id, btn) {
+  var panels = document.querySelectorAll('.tab-panel');
+  var btns = document.querySelectorAll('.tab-btn');
+  for (var i = 0; i < panels.length; i++) panels[i].classList.remove('active');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── WHO SAYS IT — Useful Language Quick Check ──
+var whoData = [
+  { phrase: "I'd like this sandwich, please.", ans: 'C' },
+  { phrase: "Can I help?", ans: 'A' },
+  { phrase: "Eat in or take out?", ans: 'A' },
+  { phrase: "How much is that?", ans: 'C' },
+  { phrase: "Would you like it hot or cold?", ans: 'A' },
+  { phrase: "I'll have a latte, please.", ans: 'C' },
+  { phrase: "Any hot drinks with that?", ans: 'A' },
+  { phrase: "Can I pay by card?", ans: 'C' },
+  { phrase: "Take a seat and I'll bring it over.", ans: 'A' },
+  { phrase: "Can I get a cappuccino, please?", ans: 'C' },
+  { phrase: "Anything else?", ans: 'A' }
+];
+
+function buildWho() {
+  var grid = document.getElementById('who-grid');
+  grid.innerHTML = '';
+  for (var i = 0; i < whoData.length; i++) {
+    (function(item) {
+      var div = document.createElement('div');
+      div.style.cssText = 'background:var(--bg2);border-radius:10px;padding:.7rem .9rem;cursor:pointer;border:2px solid var(--border);transition:all .2s';
+      div.innerHTML = '<div style="font-size:.85rem;margin-bottom:.4rem;line-height:1.4">' + item.phrase + '</div>'
+        + '<div style="font-size:.78rem;color:var(--text2)">Click to reveal: Customer or Waiter?</div>';
+      var revealed = false;
+      div.onclick = function() {
+        if (revealed) return;
+        revealed = true;
+        var isC = item.ans === 'C';
+        div.style.borderColor = isC ? 'var(--teal)' : 'var(--accent)';
+        div.style.background = isC ? 'var(--teal-s)' : 'var(--accent-s)';
+        div.querySelector('div:last-child').innerHTML = isC
+          ? '<strong style="color:var(--teal)">👤 Customer</strong>'
+          : '<strong style="color:var(--accent)">🧑‍💼 Waiter</strong>';
+      };
+      grid.appendChild(div);
+    })(whoData[i]);
+  }
+}
+
+function resetWho() {
+  buildWho();
+}
+
+// ── STRESS EXERCISE ──
+var stressPhrases = [
+  { text: "I'd like this sandwich, please.", who: 'Customer', stressed: [1, 3] },
+  { text: "Can I get a small cappuccino, please?", who: 'Customer', stressed: [2, 4, 5] },
+  { text: "I'll have a latte, please.", who: 'Customer', stressed: [1, 3] },
+  { text: "How much is that?", who: 'Customer', stressed: [0, 1, 3] },
+  { text: "Can I pay by card?", who: 'Customer', stressed: [2, 4] },
+  { text: "Can I help?", who: 'Waiter', stressed: [2] },
+  { text: "Eat in or take out?", who: 'Waiter', stressed: [0, 3, 4] },
+  { text: "Would you like it hot or cold?", who: 'Waiter', stressed: [2, 4, 6] },
+  { text: "Any hot drinks with that?", who: 'Waiter', stressed: [1, 2] },
+  { text: "Take a seat and I'll bring it over.", who: 'Waiter', stressed: [0, 2, 5, 7] },
+  { text: "Anything else?", who: 'Waiter', stressed: [0, 1] }
+];
+
+var stressSelections = [];
+
+function buildStress() {
+  var container = document.getElementById('stress-container');
+  container.innerHTML = '';
+  stressSelections = [];
+  for (var i = 0; i < stressPhrases.length; i++) {
+    stressSelections.push([]);
+    var ph = stressPhrases[i];
+    var div = document.createElement('div');
+    div.className = 'stress-phrase';
+    var whoDiv = document.createElement('div');
+    whoDiv.className = 's-who';
+    whoDiv.textContent = ph.who;
+    div.appendChild(whoDiv);
+    var wordsDiv = document.createElement('div');
+    wordsDiv.className = 's-words';
+    var words = ph.text.split(' ');
+    for (var j = 0; j < words.length; j++) {
+      (function(pi, wi, word) {
+        var span = document.createElement('span');
+        span.className = 's-word';
+        span.textContent = word;
+        span.setAttribute('data-pi', pi);
+        span.setAttribute('data-wi', wi);
+        span.onclick = function() {
+          var idx = stressSelections[pi].indexOf(wi);
+          if (idx >= 0) {
+            stressSelections[pi].splice(idx, 1);
+            span.classList.remove('marked');
+          } else {
+            stressSelections[pi].push(wi);
+            span.classList.add('marked');
+          }
+        };
+        wordsDiv.appendChild(span);
+      })(i, j, words[j]);
+    }
+    div.appendChild(wordsDiv);
+    container.appendChild(div);
+  }
+}
+
+function checkStress() {
+  var allWords = document.querySelectorAll('.s-word');
+  var totalCorrect = 0;
+  var totalStressed = 0;
+  for (var i = 0; i < stressPhrases.length; i++) {
+    totalStressed += stressPhrases[i].stressed.length;
+  }
+  for (var i = 0; i < allWords.length; i++) {
+    var w = allWords[i];
+    w.classList.remove('ok', 'miss', 'extra', 'marked');
+    var pi = parseInt(w.getAttribute('data-pi'));
+    var wi = parseInt(w.getAttribute('data-wi'));
+    var isStressed = stressPhrases[pi].stressed.indexOf(wi) >= 0;
+    var isSelected = stressSelections[pi].indexOf(wi) >= 0;
+    if (isStressed && isSelected) { w.classList.add('ok'); totalCorrect++; }
+    else if (!isStressed && isSelected) { w.classList.add('extra'); }
+    else if (isStressed && !isSelected) { w.classList.add('miss'); }
+  }
+  var pct = Math.round(totalCorrect / totalStressed * 100);
+  var res = document.getElementById('stress-result');
+  res.textContent = '✓ ' + totalCorrect + ' / ' + totalStressed + ' stressed words correct (' + pct + '%)';
+  res.style.color = pct >= 80 ? 'var(--green)' : pct >= 50 ? 'var(--yellow)' : 'var(--red)';
+}
+
+function resetStress() {
+  buildStress();
+  document.getElementById('stress-result').textContent = '';
+}
+
+// ── EX 4 — PRACTICE CONVERSATIONS ──
+function checkEx4() {
+  var inputs = document.querySelectorAll('.ex4-input');
+  var score = 0;
+  for (var i = 0; i < inputs.length; i++) {
+    var inp = inputs[i];
+    var alts = inp.getAttribute('data-ans').split(',');
+    var val = inp.value.toLowerCase().trim();
+    inp.classList.remove('correct', 'wrong');
+    if (alts.indexOf(val) >= 0) {
+      inp.classList.add('correct');
+      score++;
+    } else {
+      inp.classList.add('wrong');
+    }
+  }
+  var total = inputs.length;
+  var pct = Math.round(score / total * 100);
+  var res = document.getElementById('ex4-result');
+  res.innerHTML = '';
+  var badge = document.createElement('div');
+  badge.className = 'score-badge ' + (pct >= 80 ? 'good' : pct >= 50 ? 'ok' : 'bad');
+  badge.textContent = score + ' / ' + total + ' — ' + (pct >= 80 ? '🌟 Great work!' : pct >= 50 ? '👍 Good try!' : '📚 Check the Useful Language tab');
+  res.appendChild(badge);
+}
+
+function resetEx4() {
+  var inputs = document.querySelectorAll('.ex4-input');
+  for (var i = 0; i < inputs.length; i++) {
+    inputs[i].value = '';
+    inputs[i].classList.remove('correct', 'wrong');
+  }
+  document.getElementById('ex4-result').innerHTML = '';
+}
+
+// ── QUICK FIRE CARDS ──
+var qfData = [
+  { role: 'You are the customer', prompt: 'You want to order a coffee and a muffin.', answer: '"I\'d like a <em>coffee</em> and a <em>muffin</em>, please." or "Can I get a coffee and a muffin, please?"' },
+  { role: 'You are the waiter', prompt: 'The customer sits down. What do you ask first?', answer: '"Can I <em>help</em>?" or "What can I get you?"' },
+  { role: 'You are the waiter', prompt: 'The customer orders a sandwich. What do you need to know?', answer: '"Would you like it <em>hot or cold</em>?" and "Eat in or take <em>out</em>?"' },
+  { role: 'You are the customer', prompt: 'You want to pay. You have no cash.', answer: '"Can I <em>pay by card</em>?" or "Do you take card payment?"' },
+  { role: 'You are the customer', prompt: 'Your order arrived. It\'s wrong — you ordered tea, not coffee.', answer: '"Sorry, I ordered a <em>tea</em>, not a coffee." / "Excuse me, could I have a tea instead?"' },
+  { role: 'You are the waiter', prompt: 'The customer has just ordered food. What do you offer next?', answer: '"Any hot <em>drinks</em> with that?" or "Anything <em>else</em>?"' }
+];
+
+function buildQF() {
+  var grid = document.getElementById('qf-grid');
+  grid.innerHTML = '';
+  var colors = ['', '', 'teal-bg', '', 'teal-bg', ''];
+  for (var i = 0; i < qfData.length; i++) {
+    (function(item, idx) {
+      var card = document.createElement('div');
+      card.className = 'qf-card ' + (colors[idx] || '');
+      card.innerHTML = '<div class="qf-front">'
+        + '<div class="qf-num">' + (idx + 1) + '</div>'
+        + '<div class="qf-role">' + item.role + '</div>'
+        + '<div class="qf-text">' + item.prompt + '</div>'
+        + '</div>'
+        + '<div class="qf-hidden">'
+        + '<div class="qf-num">✓</div>'
+        + '<div class="qf-role">Model answer</div>'
+        + '<div class="qf-answer">' + item.answer + '</div>'
+        + '</div>';
+      card.onclick = function() {
+        card.classList.toggle('revealed');
+      };
+      grid.appendChild(card);
+    })(qfData[i], i);
+  }
+}
+
+// ── INIT ──
+buildWho();
+buildStress();
+buildQF();
+
+// ═══════════════════════════════════════════
+// TIMER CHALLENGE
+// ═══════════════════════════════════════════
+var timerInt = null;
+var timerSecs = 60;
+var timerRunning = false;
+
+function startTimer() {
+  if (timerRunning) return;
+  timerRunning = true;
+  document.getElementById('timerStartBtn').disabled = true;
+  document.getElementById('timerMsg').textContent = 'Go! Say café phrases as fast as you can!';
+  timerInt = setInterval(function() {
+    timerSecs--;
+    var d = document.getElementById('timerDisplay');
+    d.textContent = timerSecs;
+    var fill = document.getElementById('timerFill');
+    if (fill) fill.style.width = (timerSecs / 60 * 100) + '%';
+    if (timerSecs <= 10) d.classList.add('urgent');
+    if (timerSecs <= 0) {
+      clearInterval(timerInt);
+      timerRunning = false;
+      d.textContent = '0';
+      document.getElementById('timerMsg').textContent = "⏱ Time's up! Count your phrases and check your score above!";
+    }
+  }, 1000);
+}
+
+function resetTimer() {
+  clearInterval(timerInt);
+  timerRunning = false;
+  timerSecs = 60;
+  var d = document.getElementById('timerDisplay');
+  d.textContent = '60';
+  d.classList.remove('urgent');
+  var fill = document.getElementById('timerFill');
+  if (fill) fill.style.width = '100%';
+  document.getElementById('timerMsg').textContent = 'Press Start — say as many phrases as you can!';
+  var btn = document.getElementById('timerStartBtn');
+  if (btn) btn.disabled = false;
+}
+
+// ═══════════════════════════════════════════
+// PHRASE SCRAMBLE
+// ═══════════════════════════════════════════
+var scrPhrases = [
+  { text: "I'd like this sandwich, please.", who: 'Customer' },
+  { text: "Can I get a small cappuccino, please?", who: 'Customer' },
+  { text: "How much is that?", who: 'Customer' },
+  { text: "Can I pay by card?", who: 'Customer' },
+  { text: "Eat in or take out?", who: 'Waiter' },
+  { text: "Any hot drinks with that?", who: 'Waiter' }
+];
+var scrIdx = 0;
+var scrSelected = [];
+var scrWords = [];
+
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function buildScramble() {
+  var p = scrPhrases[scrIdx];
+  scrSelected = [];
+  scrWords = shuffle(p.text.replace(/[.,?!]/g, '').split(' '));
+  document.getElementById('scrWho').textContent = '🎭 ' + p.who + ' says this phrase';
+  document.getElementById('scrCounter').textContent = (scrIdx + 1) + ' / ' + scrPhrases.length;
+  document.getElementById('scrPrevBtn').disabled = scrIdx === 0;
+  document.getElementById('scrNextBtn').disabled = scrIdx === scrPhrases.length - 1;
+  renderScramble();
+  document.getElementById('scrFeedback').innerHTML = '';
+}
+
+function renderScramble() {
+  var ansDiv = document.getElementById('scrAnswer');
+  var bankDiv = document.getElementById('scrBank');
+  ansDiv.innerHTML = '';
+  bankDiv.innerHTML = '';
+
+  for (var i = 0; i < scrSelected.length; i++) {
+    (function(word, idx) {
+      var chip = document.createElement('span');
+      chip.className = 'word-chip in-answer';
+      chip.textContent = word;
+      chip.onclick = function() {
+        scrSelected.splice(idx, 1);
+        scrWords.push(word);
+        renderScramble();
+      };
+      ansDiv.appendChild(chip);
+    })(scrSelected[i], i);
+  }
+
+  for (var j = 0; j < scrWords.length; j++) {
+    (function(word, idx) {
+      var chip = document.createElement('span');
+      chip.className = 'word-chip';
+      chip.textContent = word;
+      chip.onclick = function() {
+        scrWords.splice(idx, 1);
+        scrSelected.push(word);
+        renderScramble();
+      };
+      bankDiv.appendChild(chip);
+    })(scrWords[j], j);
+  }
+}
+
+function checkScramble() {
+  var p = scrPhrases[scrIdx];
+  var correct = p.text.replace(/[.,?!]/g, '').split(' ');
+  var fb = document.getElementById('scrFeedback');
+  if (scrSelected.length !== correct.length) {
+    fb.innerHTML = '<span style="color:var(--red)">Use all the words!</span>';
+    return;
+  }
+  var ok = true;
+  for (var i = 0; i < correct.length; i++) {
+    if (scrSelected[i].toLowerCase() !== correct[i].toLowerCase()) { ok = false; break; }
+  }
+  if (ok) {
+    fb.innerHTML = '<span style="color:var(--green)">✓ Correct! <strong>' + p.text + '</strong></span>';
+  } else {
+    fb.innerHTML = '<span style="color:var(--red)">✗ Not quite. Keep trying!</span>';
+  }
+}
+
+function clearScramble() {
+  var p = scrPhrases[scrIdx];
+  scrSelected = [];
+  scrWords = shuffle(p.text.replace(/[.,?!]/g, '').split(' '));
+  renderScramble();
+  document.getElementById('scrFeedback').innerHTML = '';
+}
+
+function scrPrev() { if (scrIdx > 0) { scrIdx--; buildScramble(); } }
+function scrNext() { if (scrIdx < scrPhrases.length - 1) { scrIdx++; buildScramble(); } }
+
+// ═══════════════════════════════════════════
+// CAFÉ BINGO
+// ═══════════════════════════════════════════
+var bingoPhrases = [
+  "Can I help?", "Eat in or take out?", "How much is that?",
+  "Can I pay by card?", "Any hot drinks?", "Take a seat!",
+  "Anything else?", "I'd like a latte", "Hot or cold?"
+];
+
+function buildBingo() {
+  var phrases = shuffle(bingoPhrases);
+  var grid = document.getElementById('bingoGrid');
+  var banner = document.getElementById('bingoBanner');
+  grid.innerHTML = '';
+  banner.style.display = 'none';
+
+  for (var i = 0; i < 9; i++) {
+    (function(idx) {
+      var cell = document.createElement('div');
+      cell.className = 'bingo-cell';
+      cell.textContent = phrases[idx];
+      cell.onclick = function() {
+        cell.classList.toggle('marked');
+        checkBingo();
+      };
+      grid.appendChild(cell);
+    })(i);
+  }
+}
+
+function checkBingo() {
+  var cells = document.querySelectorAll('.bingo-cell');
+  var lines = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  var won = false;
+  for (var l = 0; l < lines.length; l++) {
+    var line = lines[l];
+    if (cells[line[0]].classList.contains('marked')
+      && cells[line[1]].classList.contains('marked')
+      && cells[line[2]].classList.contains('marked')) {
+      cells[line[0]].classList.add('bingo-line');
+      cells[line[1]].classList.add('bingo-line');
+      cells[line[2]].classList.add('bingo-line');
+      won = true;
+    }
+  }
+  if (won) document.getElementById('bingoBanner').style.display = 'block';
+}
+
+// ── GAMES INIT ──
+buildScramble();
+buildBingo();
+</script>
+</body>
+</html>
