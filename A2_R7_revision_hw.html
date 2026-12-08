@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 7 Homework — Check &amp; Reflect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --accent:#7B4FD6; --accent-s:rgba(123,79,214,.13); --accent-d:#5e35b1;
+  --teal:#1BBCB3; --teal-s:rgba(27,188,179,.13);
+  --green:#22c55e; --green-s:rgba(34,197,94,.15);
+  --red:#ef4444; --red-s:rgba(239,68,68,.13);
+  --yellow:#F9C23C; --yellow-s:rgba(249,194,60,.18);
+  --bg:#FAFAFA; --bg2:#F3F4F6; --card:#FFF;
+  --border:#E5E7EB; --text:#1A1A2E; --text2:#6B7280;
+  --shadow:0 2px 14px rgba(0,0,0,.07);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12121A; --bg2:#1E1E2D; --card:#1E1E2D;
+  --border:#2D2D3D; --text:#F0F0F8; --text2:#9CA3AF;
+  --shadow:0 2px 14px rgba(0,0,0,.3);
+}}
+:root[data-theme="dark"]{
+  --bg:#12121A; --bg2:#1E1E2D; --card:#1E1E2D;
+  --border:#2D2D3D; --text:#F0F0F8; --text2:#9CA3AF;
+  --shadow:0 2px 14px rgba(0,0,0,.3);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+h1,h2,h3,h4{font-family:'Nunito',sans-serif}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--accent) 0%,var(--accent-d) 100%);color:#fff;padding:1.8rem 1.5rem 1.5rem;position:relative}
+.hero .eyebrow{font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;opacity:.8;margin-bottom:.3rem}
+.hero h1{font-size:1.9rem;font-weight:900;line-height:1.1}
+.hero .sub{font-size:.87rem;opacity:.85;margin-top:.4rem}
+.theme-btn{position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center}
+
+/* NAME BAR */
+.name-bar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:2px solid var(--border);padding:.6rem 1rem;display:flex;align-items:center;gap:.7rem;font-size:.87rem;font-weight:600}
+.name-bar input{border:2px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:.87rem;padding:.3rem .7rem;outline:none;flex:1;max-width:260px;transition:border-color .2s}
+.name-bar input:focus{border-color:var(--accent)}
+
+/* PROGRESS */
+.progress-bar{background:var(--bg2);height:6px}
+.progress-fill{height:100%;background:var(--accent);border-radius:0 3px 3px 0;transition:width .4s}
+.progress-label{font-size:.75rem;color:var(--text2);text-align:right;padding:.25rem 1rem .4rem;font-family:'Nunito',sans-serif;font-weight:700}
+
+/* MAIN */
+main{max-width:720px;margin:0 auto;padding:1.4rem 1rem 3rem}
+
+/* EXERCISE CARDS */
+.ex-card{background:var(--card);border-radius:14px;border:1.5px solid var(--border);box-shadow:var(--shadow);padding:1.3rem 1.4rem 1.4rem;margin-bottom:1.4rem}
+.ex-hd{display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem}
+.ex-num{background:var(--accent);color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:.78rem;border-radius:8px;padding:.2rem .55rem;white-space:nowrap}
+.ex-num.teal{background:var(--teal)}
+.ex-num.y{background:var(--yellow);color:#333}
+.ex-title{font-family:'Nunito',sans-serif;font-weight:800;font-size:1.05rem}
+.ex-instr{color:var(--text2);font-size:.87rem;margin-bottom:.9rem;line-height:1.5}
+
+/* ANAGRAM */
+.anagram-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.7rem;margin-bottom:.8rem}
+.anagram-item{background:var(--bg2);border-radius:10px;padding:.75rem 1rem;display:flex;align-items:center;gap:.7rem}
+.scramble{font-family:'Nunito',sans-serif;font-weight:800;font-size:1.05rem;color:var(--accent);min-width:80px;letter-spacing:.03em}
+
+/* GAP-FILL */
+.gf-item{margin-bottom:.7rem;font-size:.91rem;line-height:1.6;display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap}
+.gf-num{font-weight:700;color:var(--accent);min-width:1.4rem;font-size:.85rem}
+
+/* INPUTS */
+.gap-input{border:2px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:.88rem;padding:.28rem .55rem;width:110px;outline:none;transition:border-color .2s}
+.gap-input:focus{border-color:var(--accent)}
+.gap-input.correct{border-color:var(--green);background:var(--green-s)}
+.gap-input.wrong{border-color:var(--red);background:var(--red-s)}
+.gap-sm{width:80px}
+.gap-lg{width:150px}
+
+/* CONTAINER MATCHING */
+.con-row{background:var(--bg2);border-radius:10px;padding:.65rem 1rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;font-size:.9rem}
+.con-phrase{flex:1;line-height:1.4}
+.con-sel{border:2px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:.85rem;padding:.3rem .5rem;outline:none;cursor:pointer;min-width:110px}
+.con-sel:focus{border-color:var(--accent)}
+.con-sel.correct{border-color:var(--green);background:var(--green-s)}
+.con-sel.wrong{border-color:var(--red);background:var(--red-s)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:.35rem;padding:.5rem 1rem;border-radius:10px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;border:none;transition:opacity .2s,transform .1s}
+.btn:active{transform:scale(.97)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-ghost{background:var(--bg2);color:var(--text2)}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem}
+
+/* SCORE */
+.score-badge{display:inline-flex;align-items:center;gap:.35rem;font-family:'Nunito',sans-serif;font-weight:700;font-size:.85rem;padding:.3rem .75rem;border-radius:20px;margin-top:.7rem}
+.score-badge.good{background:var(--green-s);color:#15803d}
+.score-badge.ok{background:var(--yellow-s);color:#92400e}
+.score-badge.bad{background:var(--red-s);color:#b91c1c}
+
+/* OPEN TASK */
+.open-card{background:var(--accent-s);border:1.5px solid var(--accent);border-radius:12px;padding:1rem 1.2rem;margin-bottom:.8rem}
+.open-card h4{font-family:'Nunito',sans-serif;font-weight:800;color:var(--accent);font-size:.93rem;margin-bottom:.5rem}
+.write-area{width:100%;border:2px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:.87rem;padding:.5rem .75rem;outline:none;resize:vertical;min-height:80px;transition:border-color .2s;line-height:1.6;margin-top:.5rem}
+.write-area:focus{border-color:var(--accent)}
+
+/* SEND TO TEACHER */
+.send-card{background:var(--card);border-radius:14px;border:2px solid var(--accent);box-shadow:var(--shadow);padding:1.3rem 1.4rem;margin-bottom:1.4rem;text-align:center}
+.send-card h3{font-family:'Nunito',sans-serif;font-weight:900;font-size:1.1rem;margin-bottom:.4rem;color:var(--accent)}
+.send-card p{font-size:.87rem;color:var(--text2);margin-bottom:.9rem}
+</style>
+</head>
+<body onload="initPage()">
+
+<header class="hero">
+  <div class="eyebrow">Unit 7 · Homework</div>
+  <h1>✅ Check &amp; Reflect</h1>
+  <div class="sub">Food vocabulary · Some &amp; Any · Container words</div>
+  <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+</header>
+
+<div class="name-bar">
+  <label for="nameInput">Your name:</label>
+  <input id="nameInput" type="text" placeholder="Type your name…">
+</div>
+<div class="progress-bar"><div class="progress-fill" id="pfill" style="width:0%"></div></div>
+<div class="progress-label"><span id="plabel">0 / 3</span> exercises done</div>
+
+<main>
+
+<!-- ═══ EX 1 ═══ -->
+<div class="ex-card">
+  <div class="ex-hd">
+    <span class="ex-num">Ex 1</span>
+    <span class="ex-title">Unscramble the food words</span>
+  </div>
+  <div class="ex-instr">The letters of a food word are mixed up. Write the correct word in each box.</div>
+
+  <div class="anagram-grid" id="ana-grid"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-accent" onclick="checkEx1()">✓ Check</button>
+    <button class="btn btn-ghost" onclick="resetEx1()">↺ Reset</button>
+  </div>
+  <div id="ex1-score"></div>
+</div>
+
+<!-- ═══ EX 2 ═══ -->
+<div class="ex-card">
+  <div class="ex-hd">
+    <span class="ex-num teal">Ex 2</span>
+    <span class="ex-title">Complete with <em>some</em>, <em>any</em>, <em>is</em> or <em>are</em></span>
+  </div>
+  <div class="ex-instr">Write one word in each gap.</div>
+
+  <div class="gf-item"><span class="gf-num">1.</span> There <input class="gap-input gap-sm" data-ans="is" id="g1" placeholder="…"> a little milk left in the fridge.</div>
+  <div class="gf-item"><span class="gf-num">2.</span> I'd like <input class="gap-input gap-sm" data-ans="some" id="g2" placeholder="…"> pasta, please.</div>
+  <div class="gf-item"><span class="gf-num">3.</span> There aren't <input class="gap-input gap-sm" data-ans="any" id="g3" placeholder="…"> eggs in the cupboard.</div>
+  <div class="gf-item"><span class="gf-num">4.</span> These biscuits <input class="gap-input gap-sm" data-ans="are" id="g4" placeholder="…"> really good — try one!</div>
+  <div class="gf-item"><span class="gf-num">5.</span> Do you have <input class="gap-input gap-sm" data-ans="any" id="g5" placeholder="…"> juice? I'm really thirsty.</div>
+  <div class="gf-item"><span class="gf-num">6.</span> Can I have <input class="gap-input gap-sm" data-ans="some" id="g6" placeholder="…"> water, please?</div>
+  <div class="gf-item"><span class="gf-num">7.</span> There <input class="gap-input gap-sm" data-ans="are" id="g7" placeholder="…"> some tomatoes on the counter.</div>
+  <div class="gf-item"><span class="gf-num">8.</span> Sorry, we don't have <input class="gap-input gap-sm" data-ans="any" id="g8" placeholder="…"> chicken today.</div>
+
+  <div class="btn-row">
+    <button class="btn btn-accent" onclick="checkEx2()">✓ Check</button>
+    <button class="btn btn-ghost" onclick="resetEx2()">↺ Reset</button>
+  </div>
+  <div id="ex2-score"></div>
+</div>
+
+<!-- ═══ EX 3 ═══ -->
+<div class="ex-card">
+  <div class="ex-hd">
+    <span class="ex-num y">Ex 3</span>
+    <span class="ex-title">Choose the right container word</span>
+  </div>
+  <div class="ex-instr">Choose the correct container word from the drop-down for each phrase.</div>
+
+  <div id="con-container"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-accent" onclick="checkEx3()">✓ Check</button>
+    <button class="btn btn-ghost" onclick="resetEx3()">↺ Reset</button>
+  </div>
+  <div id="ex3-score"></div>
+</div>
+
+<!-- ═══ SEND TO TEACHER ═══ -->
+<div class="send-card">
+  <h3>📬 Send to your teacher</h3>
+  <p>When you're finished, click the button below to email your answers.</p>
+  <button class="btn btn-accent" onclick="sendToTeacher()" style="font-size:.95rem;padding:.6rem 1.4rem">✉️ Send to Teacher</button>
+</div>
+
+</main>
+
+<script>
+var done = { ex1: false, ex2: false, ex3: false };
+
+function updateProgress() {
+  var n = Object.values(done).filter(Boolean).length;
+  var total = Object.keys(done).length;
+  document.getElementById('pfill').style.width = (n / total * 100) + '%';
+  document.getElementById('plabel').textContent = n + ' / ' + total;
+}
+
+function toggleTheme() {
+  var r = document.documentElement;
+  if (r.getAttribute('data-theme') === 'dark') {
+    r.setAttribute('data-theme','light'); document.getElementById('themeBtn').textContent = '🌙';
+  } else {
+    r.setAttribute('data-theme','dark'); document.getElementById('themeBtn').textContent = '☀️';
+  }
+}
+
+// ── EX 1: ANAGRAMS ──
+var anaData = [
+  { scramble: 'urtfi',    ans: 'fruit',   emoji: '🍎' },
+  { scramble: 'fcoefe',   ans: 'coffee',  emoji: '☕' },
+  { scramble: 'sbane',    ans: 'beans',   emoji: '🫘' },
+  { scramble: 'steews',   ans: 'sweets',  emoji: '🍬' },
+  { scramble: 'cueji',    ans: 'juice',   emoji: '🧃' },
+  { scramble: 'cihcekn',  ans: 'chicken', emoji: '🍗' },
+  { scramble: 'gesg',     ans: 'eggs',    emoji: '🥚' },
+  { scramble: 'patas',    ans: 'pasta,tapas', emoji: '🍝' }
+];
+
+function initPage() {
+  // Build anagram grid
+  var grid = document.getElementById('ana-grid');
+  for (var i = 0; i < anaData.length; i++) {
+    (function(item, idx) {
+      var div = document.createElement('div');
+      div.className = 'anagram-item';
+      div.innerHTML = '<span class="scramble">' + item.emoji + ' ' + item.scramble + '</span>'
+        + '<input class="gap-input ana-input" id="ana' + idx + '" data-ans="' + item.ans + '" placeholder="…" style="flex:1;width:auto">';
+      grid.appendChild(div);
+    })(anaData[i], i);
+  }
+  // Build container exercise
+  buildContainers();
+}
+
+function checkEx1() {
+  var correct = 0;
+  for (var i = 0; i < anaData.length; i++) {
+    var inp = document.getElementById('ana' + i);
+    var val = inp.value.toLowerCase().trim();
+    var ans = inp.dataset.ans.split(',');
+    var ok = false;
+    for (var j = 0; j < ans.length; j++) {
+      if (val === ans[j].trim()) { ok = true; break; }
+    }
+    inp.classList.remove('correct','wrong');
+    inp.classList.add(ok ? 'correct' : 'wrong');
+    if (ok) correct++;
+  }
+  document.getElementById('ex1-score').innerHTML = scoreHtml(correct, anaData.length);
+  if (correct === anaData.length) done.ex1 = true;
+  updateProgress();
+}
+
+function resetEx1() {
+  for (var i = 0; i < anaData.length; i++) {
+    var inp = document.getElementById('ana' + i);
+    inp.value = '';
+    inp.classList.remove('correct','wrong');
+  }
+  document.getElementById('ex1-score').innerHTML = '';
+  done.ex1 = false;
+  updateProgress();
+}
+
+// ── EX 2: SOME/ANY ──
+var gapIds = ['g1','g2','g3','g4','g5','g6','g7','g8'];
+
+function checkEx2() {
+  var correct = 0;
+  gapIds.forEach(function(id) {
+    var inp = document.getElementById(id);
+    var val = inp.value.toLowerCase().trim();
+    var ok = val === inp.dataset.ans;
+    inp.classList.remove('correct','wrong');
+    inp.classList.add(ok ? 'correct' : 'wrong');
+    if (ok) correct++;
+  });
+  document.getElementById('ex2-score').innerHTML = scoreHtml(correct, gapIds.length);
+  if (correct === gapIds.length) done.ex2 = true;
+  updateProgress();
+}
+
+function resetEx2() {
+  gapIds.forEach(function(id) {
+    var inp = document.getElementById(id);
+    inp.value = '';
+    inp.classList.remove('correct','wrong');
+  });
+  document.getElementById('ex2-score').innerHTML = '';
+  done.ex2 = false;
+  updateProgress();
+}
+
+// ── EX 3: CONTAINERS ──
+var conData = [
+  { phrase: 'a ___ of tomatoes', ans: 'tin', opts: ['tin','jar','carton','bag'] },
+  { phrase: 'a ___ of orange juice', ans: 'carton', opts: ['bottle','carton','tin','box'] },
+  { phrase: 'a ___ of sugar', ans: 'bag', opts: ['bar','bag','carton','jar'] },
+  { phrase: 'a ___ of coffee', ans: 'jar', opts: ['tin','packet','jar','box'] },
+  { phrase: 'a ___ of cola', ans: 'can', opts: ['jar','can','carton','bag'] },
+  { phrase: 'a ___ of pasta', ans: 'packet', opts: ['packet','bar','tin','carton'] },
+  { phrase: 'a ___ of eggs', ans: 'box', opts: ['bag','box','jar','can'] },
+  { phrase: 'a ___ of chocolate', ans: 'bar', opts: ['bar','packet','tin','carton'] }
+];
+
+function buildContainers() {
+  var c = document.getElementById('con-container');
+  c.innerHTML = '';
+  for (var i = 0; i < conData.length; i++) {
+    (function(item, idx) {
+      var div = document.createElement('div');
+      div.className = 'con-row';
+      var phrase = item.phrase.replace('___', '<strong>___</strong>');
+      var opts = '<option value="">choose…</option>';
+      for (var j = 0; j < item.opts.length; j++) {
+        opts += '<option value="' + item.opts[j] + '">' + item.opts[j] + '</option>';
+      }
+      div.innerHTML = '<span class="gf-num">' + (idx+1) + '.</span>'
+        + '<span class="con-phrase">' + phrase + '</span>'
+        + '<select class="con-sel" id="con' + idx + '" data-ans="' + item.ans + '">' + opts + '</select>';
+      c.appendChild(div);
+    })(conData[i], i);
+  }
+}
+
+function checkEx3() {
+  var correct = 0;
+  for (var i = 0; i < conData.length; i++) {
+    var sel = document.getElementById('con' + i);
+    sel.classList.remove('correct','wrong');
+    if (sel.value === sel.dataset.ans) {
+      sel.classList.add('correct');
+      correct++;
+    } else if (sel.value !== '') {
+      sel.classList.add('wrong');
+    }
+  }
+  document.getElementById('ex3-score').innerHTML = scoreHtml(correct, conData.length);
+  if (correct === conData.length) done.ex3 = true;
+  updateProgress();
+}
+
+function resetEx3() {
+  for (var i = 0; i < conData.length; i++) {
+    var sel = document.getElementById('con' + i);
+    sel.value = '';
+    sel.classList.remove('correct','wrong');
+  }
+  document.getElementById('ex3-score').innerHTML = '';
+  done.ex3 = false;
+  updateProgress();
+}
+
+// ── SCORE HTML ──
+function scoreHtml(correct, total) {
+  var pct = Math.round(correct / total * 100);
+  var cls = pct === 100 ? 'good' : pct >= 60 ? 'ok' : 'bad';
+  var emoji = pct === 100 ? '🌟' : pct >= 60 ? '👍' : '💪';
+  return '<span class="score-badge ' + cls + '">' + emoji + ' ' + correct + ' / ' + total + ' correct</span>';
+}
+
+// ── SEND TO TEACHER ──
+function sendToTeacher() {
+  var name = document.getElementById('nameInput').value.trim() || 'Anonymous';
+  var body = 'Student: ' + name + '\n\n';
+
+  body += '=== Ex 1: Food Anagrams ===\n';
+  for (var i = 0; i < anaData.length; i++) {
+    var inp = document.getElementById('ana' + i);
+    body += anaData[i].scramble + ' → ' + (inp.value.trim() || '—') + ' (correct: ' + anaData[i].ans + ')\n';
+  }
+
+  body += '\n=== Ex 2: Some / Any / Is / Are ===\n';
+  gapIds.forEach(function(id, idx) {
+    var inp = document.getElementById(id);
+    body += (idx+1) + '. ' + (inp.value.trim() || '—') + ' (correct: ' + inp.dataset.ans + ')\n';
+  });
+
+  body += '\n=== Ex 3: Container Words ===\n';
+  for (var j = 0; j < conData.length; j++) {
+    var sel = document.getElementById('con' + j);
+    body += (j+1) + '. ' + conData[j].phrase + ' → ' + (sel.value || '—') + ' (correct: ' + conData[j].ans + ')\n';
+  }
+
+  var subject = encodeURIComponent('Unit 7 Homework – ' + name);
+  window.location.href = 'mailto:dariia.mlnk@gmail.com?subject=' + subject + '&body=' + encodeURIComponent(body);
+}
+</script>
+</body>
+</html>
