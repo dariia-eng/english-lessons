@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocab Test Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Lexend:wght@400;500;600&display=swap">
+<style>
+/* VOICE: calm, encouraging exam prep for a 13-year-old. IDEA: a school exercise book with index cards.
+   PICTURE: the flashcard trainer at the top is the main object. COLOUR: paper white + school-blue ink, marker yellow highlights, green/red for checks.
+   TYPE: Caveat (handwritten headings) + Lexend. LAYOUT: one column of numbered exercises, sticky nav, progress bar of learnt words. */
+:root{color-scheme:light dark;
+  --ground:light-dark(#F7F8FB,#111521);--paper:light-dark(#FFFFFF,#1A2030);--paper2:light-dark(#F1F4FA,#222A3D);--ink:light-dark(#18202E,#EDF1F8);--muted:light-dark(#5A6475,#A9B3C4);--line:light-dark(#D9DFEA,#323C52);
+  --blue:light-dark(#2347B8,#8FB0FF);--blue-soft:light-dark(#E1E8FB,#1E2B4D);--mark:light-dark(#FFE45C,#6B5A12);--ok:light-dark(#2F7D3B,#7CCB85);--ok-soft:light-dark(#DDF1DE,#1F3822);--bad:light-dark(#B23A2E,#F08A7E);--bad-soft:light-dark(#F8DCD7,#40221E);--on:light-dark(#FFFFFF,#111521);
+  --hand:"Caveat",cursive;--body:"Lexend","Segoe UI",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.6 var(--body);overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+h1,h2{font-family:var(--hand);font-weight:700}
+p{margin:0}button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--paper);border-bottom:1px solid var(--line);padding:26px 16px 18px;background-image:repeating-linear-gradient(transparent 0 31px,var(--blue-soft) 31px 32px)}
+.top .in{max-width:860px;margin:0 auto;display:grid;gap:8px}
+.top h1{font-size:clamp(2.6rem,9vw,3.8rem);color:var(--blue)}
+.top h1 mark{background:linear-gradient(transparent 55%,var(--mark) 55%);color:inherit}
+.top .sub{color:var(--muted);max-width:62ch}
+.prog{display:grid;gap:6px;max-width:460px}
+.prog .bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+.prog span{font-size:.9rem;font-weight:600}
+nav.ex{position:sticky;top:0;z-index:5;background:var(--ground);border-bottom:1px solid var(--line);padding:10px 16px;overflow-x:auto;white-space:nowrap}
+nav.ex a{display:inline-block;margin-right:6px;padding:5px 12px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:.85rem;font-weight:500;background:var(--paper);border:1px solid var(--line)}
+nav.ex a:hover{border-color:var(--blue);color:var(--blue)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 64px}
+section{margin-top:40px;display:grid;gap:14px;scroll-margin-top:64px}
+section h2{font-size:clamp(2rem,6vw,2.5rem)}
+section h2 small{font-family:var(--body);font-size:.9rem;font-weight:500;color:var(--muted)}
+.instr{color:var(--muted);max-width:66ch}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:none;border-radius:999px;padding:10px 18px;font-weight:600;background:var(--blue);color:var(--on);min-height:44px}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:none;background:var(--paper);color:var(--ink);padding:8px 14px;font-size:.9rem;min-height:40px}
+.seg button.on{background:var(--blue);color:var(--on);font-weight:600}
+.score{font-weight:600;color:var(--ok);font-variant-numeric:tabular-nums}
+input.ans{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper2);color:var(--ink);width:100%}
+input.ans.right{border-color:var(--ok);background:var(--ok-soft)}
+input.ans.wrong{border-color:var(--bad);background:var(--bad-soft)}
+</style>
+
+<header class="top">
+  <div class="in">
+    <h1>Vocab <mark>Test</mark> Trainer ✏️</h1>
+    <p class="sub">All 32 words from Unit 1 Part C and the start of Unit 2 (Story, Savannah stories). Your test: <b>German → English</b> and <b>English → German</b>. Do the exercises in order, and repeat the ones you find hard!</p>
+    <div class="prog"><div class="bar"><i id="pBar"></i></div><span id="pTxt">0 / 32 words learnt</span></div>
+  </div>
+</header>
+
+<nav class="ex" aria-label="Exercises">
+  <a href="#e1">1 · Flashcards</a><a href="#e2">2 · Match</a><a href="#e3">3 · Write it</a><a href="#e4">4 · In context</a><a href="#e5">5 · Word families</a><a href="#e6">6 · Mock test</a><a href="#e7">Tips &amp; word list</a>
+</nav>
+
+<div class="wrap">
+
+<!-- 1 flashcards -->
+<style>
+.card{perspective:1200px;width:100%;max-width:520px;margin:0 auto;height:230px;cursor:pointer;border:none;background:none;padding:0}
+.card .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:grid;place-items:center;align-content:center;gap:6px;padding:18px;text-align:center;border:2px solid var(--line);background:var(--paper);background-image:linear-gradient(var(--bad-soft) 0 2px,transparent 2px),repeating-linear-gradient(transparent 0 33px,var(--blue-soft) 33px 34px);background-position:0 46px,0 0}
+.card .b{transform:rotateY(180deg);border-color:var(--blue)}
+.card .w{font-size:clamp(1.5rem,5.4vw,2rem);font-weight:600;line-height:1.2}
+.card .lang{font-size:.78rem;font-weight:600;color:var(--muted)}
+.card .ex{font-size:.92rem;color:var(--muted);font-style:italic}
+.card .hint{font-size:.78rem;color:var(--muted)}
+.fc-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.9rem;font-weight:600;color:var(--muted)}
+</style>
+<section id="e1">
+  <h2>1 · Flashcards <small>~10 min</small></h2>
+  <p class="instr">Say the answer <b>out loud</b> before you flip. Be honest! "I knew it" puts the card in your learnt pile. "Again" keeps it in the deck.</p>
+  <div class="panel">
+    <div class="actions"><div class="seg" id="fcDir"><button type="button" class="on" data-d="de">🇩🇪 → 🇬🇧</button><button type="button" data-d="en">🇬🇧 → 🇩🇪</button><button type="button" data-d="mix">mixed</button></div><div class="seg" id="fcSet"><button type="button" class="on" data-s="learn">still learning</button><button type="button" data-s="all">all words</button></div></div>
+    <div class="fc-meta"><span id="fcPos"></span><span id="fcLeft"></span></div>
+    <button class="card" type="button" id="card" aria-live="polite"><div class="in"><div class="f"><span class="lang" id="fcL1"></span><span class="w" id="fcW1"></span><span class="hint">tap to turn</span></div><div class="b"><span class="lang" id="fcL2"></span><span class="w" id="fcW2"></span><span class="ex" id="fcEx"></span></div></div></button>
+    <div class="actions" style="justify-content:center"><button class="btn bad" type="button" id="fcAgain">↺ Again</button><button class="btn ok" type="button" id="fcKnew">✓ I knew it</button></div>
+    <div class="actions" style="justify-content:center"><button class="btn ghost" type="button" id="fcReset">Reset my progress</button></div>
+  </div>
+</section>
+
+<!-- 2 match -->
+<style>
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mcol{display:grid;gap:8px;align-content:start}
+.mcol button{border:2px solid var(--line);background:var(--paper2);color:var(--ink);border-radius:12px;padding:10px;text-align:left;font-weight:500;min-height:48px;line-height:1.3}
+.mcol button.sel{border-color:var(--blue);background:var(--blue-soft)}
+.mcol button.done{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);visibility:hidden}
+.mcol button.no{border-color:var(--bad);background:var(--bad-soft)}
+.mtime{font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+<section id="e2">
+  <h2>2 · Match the pairs <small>~5 min</small></h2>
+  <p class="instr">Tap an English word, then its German translation. 8 pairs per round. How fast can you do it?</p>
+  <div class="panel">
+    <div class="actions"><button class="btn" type="button" id="mNew">New round</button><span class="mtime" id="mTime">⏱ 0 s</span><span class="score" id="mScore"></span></div>
+    <div class="mgrid"><div class="mcol" id="mEN"></div><div class="mcol" id="mDE"></div></div>
+  </div>
+</section>
+
+<!-- 3 write -->
+<style>
+.wr{display:grid;gap:10px;max-width:560px;margin:0 auto;width:100%;text-align:center}
+.wr .ask{font-size:clamp(1.4rem,5vw,1.9rem);font-weight:600}
+.wr .lang{font-size:.85rem;color:var(--muted);font-weight:600}
+.wr .fb{min-height:1.5em;font-weight:500}
+.wr .fb.ok{color:var(--ok)}.wr .fb.bad{color:var(--bad)}
+.trouble{display:flex;flex-wrap:wrap;gap:6px}
+.trouble span{padding:3px 10px;border-radius:999px;background:var(--bad-soft);font-size:.88rem}
+</style>
+<section id="e3">
+  <h2>3 · Write it! <small>~10 min</small></h2>
+  <p class="instr">Type the translation. This is exactly like the test, so <b>spelling counts</b>! You don't need "to", "der/die/das" or "sth." Wrong words come back at the end.</p>
+  <div class="panel">
+    <div class="actions"><div class="seg" id="wDir"><button type="button" class="on" data-d="de">🇩🇪 → 🇬🇧</button><button type="button" data-d="en">🇬🇧 → 🇩🇪</button><button type="button" data-d="mix">mixed</button></div><button class="btn ghost" type="button" id="wStart">Start again</button></div>
+    <div class="wr">
+      <span class="lang" id="wLang"></span>
+      <span class="ask" id="wAsk"></span>
+      <input class="ans" id="wIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your translation">
+      <div class="actions" style="justify-content:center"><button class="btn" type="button" id="wCheck">Check</button><button class="btn ghost" type="button" id="wSkip">Show answer</button></div>
+      <span class="fb" id="wFb" aria-live="polite"></span>
+      <span class="score" id="wScore"></span>
+    </div>
+    <div><b>Words to practise again:</b> <div class="trouble" id="wTrouble"><span style="background:var(--ok-soft)">none yet 👍</span></div></div>
+  </div>
+</section>
+
+<!-- 4 context -->
+<style>
+.bank{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:2px dashed var(--line);border-radius:14px}
+.bank button{border:1.5px solid var(--line);background:var(--mark);color:#18202E;border-radius:999px;padding:4px 12px;font-weight:500;min-height:36px}
+.bank button.used{opacity:.3}
+.gl{line-height:2.3}
+.gl b{color:var(--blue);margin-right:4px}
+input.gap{font:inherit;font-size:16px;border:none;border-bottom:2px solid var(--blue);background:var(--blue-soft);color:var(--ink);border-radius:6px 6px 0 0;padding:1px 8px;width:8.5em;max-width:100%}
+input.gap.right{border-color:var(--ok);background:var(--ok-soft)}
+input.gap.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.key{font-size:.85rem;color:var(--ok);margin-left:6px;font-weight:600}
+</style>
+<section id="e4">
+  <h2>4 · Words in context <small>~10 min</small></h2>
+  <p class="instr">Complete the sentences with a word from the box. Tap a gap, then a word. Careful: sometimes you need to change the form (‑s, ‑ed, ‑ing)!</p>
+  <div class="panel" id="ctx">
+    <div class="bank" id="ctxBank"></div>
+    <div id="ctxList"></div>
+    <div class="actions"><button class="btn" type="button" id="ctxCheck">Check</button><button class="btn ghost" type="button" id="ctxReset">Reset</button><span class="score" id="ctxScore"></span></div>
+  </div>
+</section>
+
+<!-- 5 families -->
+<section id="e5">
+  <h2>5 · Word families <small>~5 min</small></h2>
+  <p class="instr">Your teacher might ask for the verb <b>or</b> the noun. Complete the table.</p>
+  <div class="panel" id="fam">
+    <div id="famList"></div>
+    <div class="actions"><button class="btn" type="button" id="famCheck">Check</button><button class="btn ghost" type="button" id="famReset">Reset</button><span class="score" id="famScore"></span></div>
+  </div>
+</section>
+
+<!-- 6 mock test -->
+<style>
+.mt{display:grid;gap:10px}
+.mt .row{display:grid;grid-template-columns:2em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.mt .n{font-weight:600;color:var(--muted)}
+.mt .w{font-weight:600}
+.mt .w small{display:block;font-weight:500;font-size:.75rem;color:var(--muted)}
+.mt .sol{grid-column:2/-1;font-size:.88rem;color:var(--ok);font-weight:600}
+@media (max-width:520px){.mt .row{grid-template-columns:2em minmax(0,1fr)}.mt .row input{grid-column:2}}
+.grade{border-radius:16px;padding:16px;text-align:center;background:var(--blue-soft);display:grid;gap:4px}
+.grade b{font-family:var(--hand);font-size:2.4rem;line-height:1;color:var(--blue)}
+.msg{font-size:.9rem;color:var(--muted);min-height:1.2em}
+</style>
+<section id="e6">
+  <h2>6 · Mock test <small>~10 min</small></h2>
+  <p class="instr">20 random words: 10 German → English, 10 English → German. No help, no hints! Do it at the end, and again the day before the test.</p>
+  <div class="panel">
+    <div class="mt" id="mt"></div>
+    <div class="actions"><button class="btn" type="button" id="mtCheck">Check my test</button><button class="btn ghost" type="button" id="mtNew">New test</button><button class="btn ghost" type="button" id="mtCopy">📋 Copy result for my teacher</button></div>
+    <div id="mtOut" aria-live="polite"></div>
+    <p class="msg" id="mtMsg" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- 7 tips + list -->
+<style>
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.tip{border-radius:14px;padding:14px;background:var(--paper);border:1px solid var(--line);display:grid;gap:6px;align-content:start}
+.tip b{font-size:1rem}
+.tip p{font-size:.93rem;color:var(--muted)}
+.wl{width:100%;border-collapse:collapse;font-size:.95rem}
+.wl th,.wl td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.wl th{font-size:.82rem;color:var(--muted)}
+.wl td:first-child{font-weight:600}
+.wl tr.known td:first-child::after{content:" ✓";color:var(--ok)}
+footer{margin-top:44px;color:var(--muted);font-size:.85rem;text-align:center}
+@media(max-width:600px){.wl{font-size:14px}}
+</style>
+<section id="e7">
+  <h2>Tips for the test 💡</h2>
+  <div class="tips">
+    <div class="tip"><b>⏰ Little and often</b><p>3 × 10 minutes on different days is better than 1 hour the night before. Do the flashcards every day until the test.</p></div>
+    <div class="tip"><b>🗣️ Say it, write it</b><p>Say each word out loud and write the hard ones 3 times by hand. Your hand remembers spelling!</p></div>
+    <div class="tip"><b>🧠 Make a funny picture</b><p><i>bite the bullet</i> = <i>in den sauren Apfel beißen</i>: imagine biting a sour apple with a bullet inside. Silly pictures stick!</p></div>
+    <div class="tip"><b>⚠️ Tricky spellings</b><p>comfor<b>t</b>able · ex<b>c</b>erpt · narra<b>t</b>or (double <b>rr</b>!) · univers<b>i</b>ty · conclu<b>s</b>ion · prepar<b>a</b>tion · si<b>g</b>npost</p></div>
+    <div class="tip"><b>🇩🇪 Don't forget the article</b><p>In German, learn <b>der/die/das</b> too: der Austausch, die Kugel, der Wegweiser, die Schlussfolgerung, der Auszug.</p></div>
+    <div class="tip"><b>🔁 Two "gestures"</b><p><b>(to) gesture</b> = gestikulieren (verb) · <b>a gesture</b> = die Geste (noun). Also <b>effect</b> (noun) vs <b>effective</b> (adjective).</p></div>
+  </div>
+  <div class="panel">
+    <h3>All the words <span class="instr" style="font-weight:400">(✓ = learnt in the flashcards)</span></h3>
+    <table class="wl stack"><thead><tr><th>English</th><th>German</th></tr></thead><tbody id="wl"></tbody></table>
+  </div>
+</section>
+
+<footer>Vocab Test Trainer · Unit 1 Part C + Unit 2 · good luck! 🍀</footer>
+</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // [English (display), German (display), German answers, English answers, example]
+  const W = [
+    ["totally", "total, völlig", ["total", "völlig", "ganz"], ["totally", "completely"], "I totally forgot your birthday!"],
+    ["exchange", "der Austausch", ["austausch"], ["exchange"], "There are some exchange students from France at our school."],
+    ["(to) get a grip", "sich zusammenreißen", ["sich zusammenreißen", "zusammenreißen"], ["get a grip"], "You shouldn't worry about the colour of your socks. Get a grip!"],
+    ["pure", "rein(e/r/s)", ["rein", "reine", "reiner", "reines"], ["pure"], "It was pure chance that we met that day."],
+    ["(to) admit", "zugeben", ["zugeben"], ["admit"], "I admit that you're probably right."],
+    ["bore", "der Langweiler / die Langweilerin", ["langweiler", "langweilerin", "langweiler/in", "langweiler/langweilerin"], ["bore"], "He's such a bore and only talks about himself."],
+    ["(to) open up", "sich öffnen, auftauen", ["sich öffnen", "öffnen", "auftauen", "sich öffnen auftauen"], ["open up"], "She was shy at first, but opened up soon."],
+    ["bullet", "die Kugel (Schusswaffe)", ["kugel"], ["bullet"], "The police found a bullet in the wall."],
+    ["(to) bite the bullet", "in den sauren Apfel beißen", ["in den sauren apfel beißen", "in den sauren apfel beissen"], ["bite the bullet"], "I know you don't want to do it, but you just have to bite the bullet."],
+    ["(to) reflect (on sth.)", "(über etwas) nachdenken", ["nachdenken", "über etwas nachdenken"], ["reflect", "reflect on"], "I spent an hour reflecting on what had happened."],
+    ["(to) insist (on sth.)", "auf etwas bestehen", ["bestehen", "auf etwas bestehen"], ["insist", "insist on"], "Dad always insists on silence when he works."],
+    ["comfortable", "bequem, angenehm", ["bequem", "angenehm"], ["comfortable"], "These trainers are really comfortable."],
+    ["Me neither.", "Ich auch nicht.", ["ich auch nicht"], ["me neither"], "\"I don't know what to do.\" – \"Me neither.\""],
+    ["(to) resolve sth.", "etwas (auf)lösen", ["lösen", "auflösen", "etwas lösen", "etwas auflösen"], ["resolve"], "Do you think we can resolve the problem?"],
+    ["effective", "effektiv, wirkungsvoll", ["effektiv", "wirkungsvoll"], ["effective"], "Flashcards are an effective way to learn words."],
+    ["effect (on)", "die (Aus-)Wirkung (auf)", ["wirkung", "auswirkung", "aus-wirkung"], ["effect", "effect on"], "You're having a bad effect on the whole class."],
+    ["(to) gesture", "gestikulieren", ["gestikulieren"], ["gesture"], "The police officer gestured at Mum to stop."],
+    ["a gesture (noun)", "die Geste, die Handbewegung", ["geste", "handbewegung"], ["gesture", "a gesture"], "The most common gesture is probably nodding your head."],
+    ["(to) kick off", "beginnen", ["beginnen", "anfangen"], ["kick off"], "OK, we're all here, so let's kick off."],
+    ["(to) wrap up", "enden, abschließen", ["enden", "abschließen", "beenden"], ["wrap up"], "No more questions? Then we can wrap up."],
+    ["signpost", "der Wegweiser", ["wegweiser"], ["signpost"], "Follow the signpost to the Schlossberg."],
+    ["movement", "die Bewegung", ["bewegung"], ["movement"], "Dancing is all about movement."],
+    ["conclusion", "die Schlussfolgerung", ["schlussfolgerung"], ["conclusion"], "What's your conclusion after reading the text?"],
+    ["preparation", "die Vorbereitung", ["vorbereitung"], ["preparation"], "Good preparation is the key to a good test!"],
+    ["excerpt (from)", "der Auszug (aus)", ["auszug"], ["excerpt", "excerpt from"], "We're not reading the whole book, just an excerpt."],
+    ["college", "die Hochschule", ["hochschule"], ["college"], "My cousin is going to college in London."],
+    ["university", "die Universität", ["universität", "uni"], ["university"], "The University of Freiburg is very old."],
+    ["narrator", "der Erzähler / die Erzählerin, Sprecher/in", ["erzähler", "erzählerin", "sprecher", "sprecherin", "erzähler/in"], ["narrator"], "The narrator tells the story."],
+    ["first-person narrator", "der Ich-Erzähler", ["ich-erzähler", "icherzähler", "ich erzähler"], ["first-person narrator", "first person narrator"], "The story has a first-person narrator: \"I walked into the room…\""],
+    ["(to) contact sb.", "mit jm. Kontakt aufnehmen, sich bei jm. melden", ["kontakt aufnehmen", "mit jemandem kontakt aufnehmen", "sich melden", "sich bei jemandem melden", "melden", "kontaktieren"], ["contact"], "Please contact me if you have any questions."],
+    ["vibe", "die Stimmung", ["stimmung"], ["vibe"], "The party had a great vibe."],
+    ["discussion", "die Diskussion", ["diskussion"], ["discussion"], "We had a long discussion about phones at school."]
+  ];
+  const N = W.length;
+  const fold = s => s.toLowerCase().replace(/ß/g, "ss").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue");
+  const clean = s => fold(s).replace(/[’‘`]/g, "'").replace(/\(.*?\)/g, " ").replace(/[.,!?;:"]/g, " ").replace(/\b(to|der|die|das|ein|eine|a|an|sth|sb|something|somebody|etwas|jm|jemandem)\b/g, " ").replace(/\s+/g, " ").trim();
+  const isOk = (val, list) => { const v = clean(val); return v.length > 0 && list.some(a => clean(a) === v); };
+
+  // progress (learnt set, saved in this browser)
+  let known = new Set();
+  try { known = new Set(JSON.parse(localStorage.getItem("vocab-u1c-u2") || "[]")); } catch (e) {}
+  const save = () => { try { localStorage.setItem("vocab-u1c-u2", JSON.stringify([...known])); } catch (e) {} };
+  function prog() { $("pBar").style.width = (known.size / N * 100) + "%"; $("pTxt").textContent = `${known.size} / ${N} words learnt` + (known.size === N ? " 🎉 Now do the mock test!" : ""); document.querySelectorAll("#wl tr").forEach((r, i) => r.classList.toggle("known", known.has(i))); }
+
+  // word list
+  $("wl").innerHTML = W.map(w => `<tr><td>${w[0]}</td><td>${w[1]}</td></tr>`).join("");
+
+  // segmented controls
+  const seg = (id, cb) => $(id).querySelectorAll("button").forEach(b => b.addEventListener("click", () => { $(id).querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); cb(b); }));
+
+  // 1 flashcards
+  let fDir = "de", fSet = "learn", fDeck = [], fI = 0, fSide = "de";
+  function fBuild() { const pool = W.map((_, i) => i).filter(i => fSet === "all" || !known.has(i)); fDeck = shuffle(pool); fI = 0; fShow(); }
+  function fShow() {
+    $("card").classList.remove("flip");
+    if (!fDeck.length) { $("fcL1").textContent = ""; $("fcW1").textContent = "🎉 All learnt!"; $("fcL2").textContent = ""; $("fcW2").textContent = "Choose \"all words\" to repeat"; $("fcEx").textContent = ""; $("fcPos").textContent = ""; $("fcLeft").textContent = ""; return; }
+    if (fI >= fDeck.length) fI = 0;
+    const w = W[fDeck[fI]]; fSide = fDir === "mix" ? (Math.random() < .5 ? "de" : "en") : fDir;
+    const [a, b, la, lb] = fSide === "de" ? [w[1], w[0], "🇩🇪 Deutsch", "🇬🇧 English"] : [w[0], w[1], "🇬🇧 English", "🇩🇪 Deutsch"];
+    setTimeout(() => { $("fcL1").textContent = la; $("fcW1").textContent = a; $("fcL2").textContent = lb; $("fcW2").textContent = b; $("fcEx").textContent = w[4]; }, 150);
+    $("fcPos").textContent = `Card ${fI + 1} / ${fDeck.length}`; $("fcLeft").textContent = `Still learning: ${N - known.size}`;
+  }
+  $("card").addEventListener("click", () => { if (fDeck.length) $("card").classList.toggle("flip"); });
+  $("fcKnew").addEventListener("click", () => { if (!fDeck.length) return; known.add(fDeck[fI]); save(); prog(); if (fSet === "learn") fDeck.splice(fI, 1); else fI++; fShow(); });
+  $("fcAgain").addEventListener("click", () => { if (!fDeck.length) return; known.delete(fDeck[fI]); save(); prog(); const x = fDeck.splice(fI, 1)[0]; fDeck.splice(Math.min(fDeck.length, fI + 3), 0, x); fShow(); });
+  $("fcReset").addEventListener("click", () => { known.clear(); save(); prog(); fBuild(); });
+  seg("fcDir", b => { fDir = b.dataset.d; fShow(); }); seg("fcSet", b => { fSet = b.dataset.s; fBuild(); });
+
+  // 2 match
+  let mSel = null, mOk = 0, mT0 = 0, mIv = null;
+  function mBuild() {
+    clearInterval(mIv); mSel = null; mOk = 0; $("mScore").textContent = ""; $("mEN").innerHTML = ""; $("mDE").innerHTML = "";
+    const pick = shuffle(W.map((_, i) => i)).slice(0, 8);
+    shuffle(pick).forEach(i => { const b = document.createElement("button"); b.type = "button"; b.textContent = W[i][0]; b.dataset.i = i; b.addEventListener("click", () => { if (b.classList.contains("done")) return; $("mEN").querySelectorAll("button").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); mSel = b; }); $("mEN").appendChild(b); });
+    shuffle(pick).forEach(i => { const b = document.createElement("button"); b.type = "button"; b.textContent = W[i][1]; b.dataset.i = i; b.addEventListener("click", () => {
+      if (!mSel || b.classList.contains("done")) return;
+      if (mSel.dataset.i === b.dataset.i) { mSel.classList.add("done"); b.classList.add("done"); mSel = null; mOk++; if (mOk === 8) { clearInterval(mIv); $("mScore").textContent = `🎉 Done in ${Math.round((Date.now() - mT0) / 1000)} s! Try to beat it.`; } }
+      else { b.classList.add("no"); setTimeout(() => b.classList.remove("no"), 500); }
+    }); $("mDE").appendChild(b); });
+    mT0 = Date.now(); $("mTime").textContent = "⏱ 0 s"; mIv = setInterval(() => $("mTime").textContent = `⏱ ${Math.round((Date.now() - mT0) / 1000)} s`, 1000);
+  }
+  $("mNew").addEventListener("click", mBuild); mBuild();
+
+  // 3 write it
+  let wDir = "de", wQ = [], wI = 0, wOk = 0, wDone = 0, wCur = null, wSide = "de", wChecked = false; const wBad = new Set();
+  function wBuild() { wQ = shuffle(W.map((_, i) => i)); wI = 0; wOk = 0; wDone = 0; wBad.clear(); drawTrouble(); wShow(); }
+  function wShow() {
+    wChecked = false; $("wIn").value = ""; $("wIn").className = "ans"; $("wFb").textContent = ""; $("wFb").className = "fb"; $("wCheck").textContent = "Check";
+    if (wI >= wQ.length) { if (wBad.size) { wQ = shuffle([...wBad]); wI = 0; $("wFb").textContent = "Round 2: only the words you got wrong!"; } else { $("wAsk").textContent = "🎉 Finished!"; $("wLang").textContent = ""; $("wScore").textContent = `${wOk} / ${wDone} correct first time`; return; } }
+    wCur = wQ[wI]; const w = W[wCur]; wSide = wDir === "mix" ? (Math.random() < .5 ? "de" : "en") : wDir;
+    $("wLang").textContent = wSide === "de" ? "🇩🇪 → write it in English" : "🇬🇧 → write it in German";
+    $("wAsk").textContent = wSide === "de" ? w[1] : w[0];
+    $("wScore").textContent = `${wI + 1} / ${wQ.length}`; $("wIn").focus({ preventScroll: true });
+  }
+  function drawTrouble() { $("wTrouble").innerHTML = wBad.size ? [...wBad].map(i => `<span>${W[i][0]} = ${W[i][1]}</span>`).join("") : `<span style="background:var(--ok-soft)">none yet 👍</span>`; }
+  function wCheck() {
+    if (wChecked) { wI++; wShow(); return; }
+    const w = W[wCur], list = wSide === "de" ? w[3] : w[2], good = isOk($("wIn").value, list);
+    wChecked = true; $("wIn").className = "ans " + (good ? "right" : "wrong"); $("wCheck").textContent = "Next →";
+    if (good) { wFb(true, "✓ Correct! " + (wSide === "de" ? w[0] : w[1])); if (!wBad.has(wCur)) wOk++; wBad.delete(wCur); }
+    else { wFb(false, "✗ It's: " + (wSide === "de" ? w[0] : w[1])); wBad.add(wCur); }
+    wDone++; drawTrouble();
+  }
+  const wFb = (ok, t) => { $("wFb").textContent = t; $("wFb").className = "fb " + (ok ? "ok" : "bad"); };
+  $("wCheck").addEventListener("click", wCheck);
+  $("wIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); wCheck(); } });
+  $("wSkip").addEventListener("click", () => { if (wChecked) return; const w = W[wCur]; wChecked = true; wBad.add(wCur); drawTrouble(); $("wIn").className = "ans wrong"; wFb(false, "It's: " + (wSide === "de" ? w[0] : w[1]) + ". Write it in the box to remember it!"); $("wCheck").textContent = "Next →"; });
+  seg("wDir", b => { wDir = b.dataset.d; wBuild(); }); $("wStart").addEventListener("click", wBuild); wBuild();
+
+  // 4 context
+  const CTX = [
+    ["Everyone was nervous, but Lena said, \"Let's ___ off!\" and started the presentation.", "kick"],
+    ["I didn't want to tell Mum about the bad mark, but I had to bite the ___.", "bullet"],
+    ["\"I don't like horror films.\" – \"Me ___.\"", "neither"],
+    ["My little brother is a total ___. He only talks about his video games.", "bore"],
+    ["My grandma always ___ on taking off our shoes in the house.", "insists"],
+    ["Stop crying about a broken nail and get a ___!", "grip"],
+    ["It was ___ luck that I found my keys in the snow.", "pure"],
+    ["The new girl was very quiet, but after a week she ___ up.", "opened"],
+    ["I ___ that I ate the last piece of cake. Sorry!", "admit"],
+    ["The ___ of the story is a 15-year-old boy who tells everything in the first person.", "narrator"],
+    ["Too much sugar has a bad ___ on your teeth.", "effect"],
+    ["The Christmas market has a really cosy ___.", "vibe"]
+  ];
+  let cLast = null;
+  function cBuild() {
+    $("ctxList").innerHTML = CTX.map(([s, a], i) => `<p class="gl"><b>${i + 1}</b>${s.replace("___", `<input class="gap" data-ans="${a}" aria-label="Gap ${i + 1}">`)}</p>`).join("");
+    $("ctxScore").textContent = ""; cLast = null;
+    const gaps = [...$("ctxList").querySelectorAll("input.gap")];
+    gaps.forEach(g => g.addEventListener("focus", () => cLast = g));
+    $("ctxBank").innerHTML = "";
+    shuffle(["kick", "bullet", "neither", "bore", "insist", "grip", "pure", "open", "admit", "narrator", "effect", "vibe"]).forEach(w => { const b = document.createElement("button"); b.type = "button"; b.textContent = w; b.addEventListener("click", () => { const t = cLast && !cLast.value ? cLast : gaps.find(g => !g.value); if (!t) return; t.value = w; b.classList.add("used"); const nx = gaps.slice(gaps.indexOf(t) + 1).find(g => !g.value); cLast = nx || null; if (nx) nx.focus(); }); $("ctxBank").appendChild(b); });
+  }
+  $("ctxCheck").addEventListener("click", () => {
+    let ok = 0; $("ctxList").querySelectorAll(".key").forEach(k => k.remove());
+    $("ctxList").querySelectorAll("input.gap").forEach(g => { const good = clean(g.value) === clean(g.dataset.ans); g.classList.toggle("right", good); g.classList.toggle("wrong", !good); if (good) ok++; else { const k = document.createElement("span"); k.className = "key"; k.textContent = "→ " + g.dataset.ans; g.after(k); } });
+    $("ctxScore").textContent = `${ok} / ${CTX.length}` + (ok === CTX.length ? " 🎉" : " · Did you change the form? (insist → insists, open → opened)");
+  });
+  $("ctxReset").addEventListener("click", cBuild); cBuild();
+
+  // 5 families
+  const FAM = [["(to) move", "bewegen", "movement", "die Bewegung", 2], ["(to) prepare", "vorbereiten", "preparation", "die Vorbereitung", 0], ["(to) discuss", "diskutieren", "discussion", "die Diskussion", 2], ["(to) conclude", "folgern, abschließen", "conclusion", "die Schlussfolgerung", 0], ["(to) gesture", "gestikulieren", "gesture", "die Geste", 2], ["(to) exchange", "austauschen", "exchange", "der Austausch", 0]];
+  function famBuild() {
+    $("famScore").textContent = "";
+    $("famList").innerHTML = FAM.map(([v, vd, n, nd, hide]) => { const gap = (a) => `<input class="gap" data-ans="${a}" aria-label="${a.length} letters">`; return hide === 2 ? `<p class="gl"><b>verb:</b> ${v} (${vd}) → <b>noun:</b> ${gap(n)} (${nd})</p>` : `<p class="gl"><b>verb:</b> (to) ${gap(v.replace("(to) ", ""))} (${vd}) → <b>noun:</b> ${n} (${nd})</p>`; }).join("");
+  }
+  $("famCheck").addEventListener("click", () => { let ok = 0, n = 0; $("famList").querySelectorAll(".key").forEach(k => k.remove()); $("famList").querySelectorAll("input.gap").forEach(g => { n++; const good = clean(g.value) === clean(g.dataset.ans); g.classList.toggle("right", good); g.classList.toggle("wrong", !good); if (good) ok++; else { const k = document.createElement("span"); k.className = "key"; k.textContent = "→ " + g.dataset.ans; g.after(k); } }); $("famScore").textContent = `${ok} / ${n}` + (ok === n ? " 🎉" : ""); });
+  $("famReset").addEventListener("click", famBuild); famBuild();
+
+  // 6 mock test
+  let MT = [];
+  function mtBuild() {
+    const ids = shuffle(W.map((_, i) => i)).slice(0, 20);
+    MT = ids.map((i, k) => ({ i, side: k < 10 ? "de" : "en" }));
+    MT = shuffle(MT);
+    $("mt").innerHTML = MT.map((q, k) => { const w = W[q.i]; return `<div class="row"><span class="n">${k + 1}.</span><span class="w">${q.side === "de" ? w[1] : w[0]}<small>${q.side === "de" ? "→ English" : "→ Deutsch"}</small></span><input class="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer ${k + 1}"></div>`; }).join("");
+    $("mtOut").innerHTML = ""; $("mtMsg").textContent = "";
+  }
+  let mtRes = "";
+  $("mtCheck").addEventListener("click", () => {
+    let ok = 0; const wrong = [];
+    $("mt").querySelectorAll(".row").forEach((r, k) => {
+      r.querySelector(".sol")?.remove(); const q = MT[k], w = W[q.i], inp = r.querySelector("input");
+      const good = isOk(inp.value, q.side === "de" ? w[3] : w[2]); inp.className = "ans " + (good ? "right" : "wrong");
+      if (good) ok++; else { wrong.push(`${w[0]} = ${w[1]} (you wrote: ${inp.value.trim() || "—"})`); const s = document.createElement("span"); s.className = "sol"; s.textContent = "✓ " + (q.side === "de" ? w[0] : w[1]); r.appendChild(s); }
+    });
+    const pct = Math.round(ok / MT.length * 100), msg = pct >= 90 ? "Excellent! You're ready! 🌟" : pct >= 70 ? "Good! Practise the red words again." : "Keep going: do the flashcards and \"Write it!\" again, then try a new test.";
+    $("mtOut").innerHTML = `<div class="grade"><b>${ok} / ${MT.length}</b><span>${pct}% · ${msg}</span></div>`;
+    mtRes = `VOCAB MOCK TEST (Unit 1C + 2)\nScore: ${ok} / ${MT.length} (${pct}%)\n` + (wrong.length ? "Mistakes:\n- " + wrong.join("\n- ") : "No mistakes! 🎉");
+  });
+  $("mtNew").addEventListener("click", mtBuild);
+  $("mtCopy").addEventListener("click", () => {
+    if (!mtRes) { $("mtMsg").textContent = "Check your test first."; return; }
+    const ok = () => $("mtMsg").textContent = "Copied! ✓ Paste it in a message to your teacher.";
+    const fb = () => { const t = document.createElement("textarea"); t.value = mtRes; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); ok(); } catch (e) { $("mtMsg").textContent = "Couldn't copy, please take a screenshot."; } t.remove(); };
+    if (navigator.clipboard) navigator.clipboard.writeText(mtRes).then(ok, fb); else fb();
+  });
+  mtBuild();
+
+  prog(); fBuild();
+}
+</script>
+</body>
+</html>
