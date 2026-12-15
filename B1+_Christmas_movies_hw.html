@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Movie Club Homework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Figtree:wght@300;400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0D1017;--bg-card:#161C26;--bg-raised:#1E2535;--bg-input:#1A2030;
+  --gold:#C8961E;--gold-lt:#E0B840;--gold-pale:rgba(200,150,30,.12);
+  --red:#E05A5A;--red-pale:rgba(192,48,48,.16);
+  --ok:#3FA862;--ok-pale:rgba(42,122,64,.18);
+  --ink:#EAE4D0;--ink-mid:#B0A890;--ink-soft:#8A90A0;
+  --border:rgba(200,150,30,.22);--border-dim:rgba(255,255,255,.08);
+  --shadow:0 4px 24px rgba(0,0,0,.45);--r:10px;--r-lg:16px;
+}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#F5F0E8;--bg-card:#FFFDF5;--bg-raised:#F0E8D8;--bg-input:#FAF7EE;
+  --gold:#9A7010;--gold-lt:#7A5A0C;--gold-pale:rgba(154,112,16,.1);
+  --red:#A02020;--red-pale:rgba(160,32,32,.1);
+  --ok:#1E5C32;--ok-pale:rgba(30,92,50,.12);
+  --ink:#1A1810;--ink-mid:#3A3420;--ink-soft:#6A6050;
+  --border:rgba(154,112,16,.28);--border-dim:rgba(0,0,0,.1);--shadow:0 2px 12px rgba(0,0,0,.12);
+}}
+:root[data-theme="light"]{
+  --bg:#F5F0E8;--bg-card:#FFFDF5;--bg-raised:#F0E8D8;--bg-input:#FAF7EE;
+  --gold:#9A7010;--gold-lt:#7A5A0C;--gold-pale:rgba(154,112,16,.1);
+  --red:#A02020;--red-pale:rgba(160,32,32,.1);
+  --ok:#1E5C32;--ok-pale:rgba(30,92,50,.12);
+  --ink:#1A1810;--ink-mid:#3A3420;--ink-soft:#6A6050;
+  --border:rgba(154,112,16,.28);--border-dim:rgba(0,0,0,.1);--shadow:0 2px 12px rgba(0,0,0,.12);
+}
+body{font-family:'Figtree',sans-serif;font-size:16px;line-height:1.65;color:var(--ink);background:var(--bg);min-height:100vh}
+.hero{background:#060A0F;color:#EAE4D0;padding:2.4rem 1.2rem 2rem;text-align:center;position:relative;border-bottom:2px solid var(--gold)}
+.eyebrow{font-family:'Special Elite',monospace;letter-spacing:.3em;font-size:.72rem;color:#E0B840}
+.hero h1{font-family:'DM Serif Display',serif;font-weight:400;font-size:clamp(1.9rem,6vw,3rem);line-height:1.15;margin:.4rem 0}
+.hero p{color:#B0A890;font-size:.95rem}
+.theme-btn{position:absolute;top:.8rem;right:.8rem;background:transparent;border:1px solid rgba(224,184,64,.4);color:#E0B840;border-radius:20px;padding:.25rem .75rem;font-size:.78rem;cursor:pointer;font-family:inherit}
+.name-bar{position:sticky;top:0;z-index:10;background:var(--bg-raised);border-bottom:1px solid var(--border);padding:.6rem 1rem;display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+.name-bar label{font-family:'Special Elite',monospace;font-size:.78rem;letter-spacing:.08em;color:var(--gold)}
+.name-bar input{flex:1;min-width:150px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:.4rem .7rem;color:var(--ink);font-family:inherit;font-size:.95rem}
+.prog{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--ink-mid)}
+.pbar{width:110px;height:7px;background:var(--bg-input);border-radius:5px;overflow:hidden;border:1px solid var(--border-dim)}
+#pfill{height:100%;width:0;background:var(--gold);transition:width .4s}
+main{max-width:760px;margin:0 auto;padding:1.4rem 1rem 3rem}
+.ex-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.3rem 1.2rem;margin-bottom:1.3rem;box-shadow:var(--shadow)}
+.ex-hd{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--gold-lt);margin-bottom:.2rem}
+.ex-instr{font-size:.88rem;color:var(--ink-soft);margin-bottom:1rem}
+.q{margin-bottom:1.1rem}
+.q-text{font-size:.95rem;margin-bottom:.45rem;color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:.45rem}
+.opt{background:var(--bg-raised);border:1px solid var(--border-dim);color:var(--ink-mid);border-radius:var(--r);padding:.4rem .9rem;font-family:inherit;font-size:.88rem;cursor:pointer;transition:.15s}
+.opt:hover{border-color:var(--gold)}
+.opt.sel{background:var(--gold-pale);border-color:var(--gold);color:var(--ink);font-weight:600}
+.opt.ok{background:var(--ok-pale);border-color:var(--ok);color:var(--ok);font-weight:600}
+.opt.err{background:var(--red-pale);border-color:var(--red);color:var(--red)}
+.gf-in{font-family:'Special Elite',monospace;font-size:.9rem;background:var(--bg-input);border:none;border-bottom:2px solid var(--border);padding:.05rem .4rem;min-width:140px;color:var(--ink);outline:none}
+.gf-in:focus{border-bottom-color:var(--gold)}
+.gf-in.ok{border-bottom-color:var(--ok);color:var(--ok)}
+.gf-in.err{border-bottom-color:var(--red);color:var(--red)}
+.fb{font-size:.78rem;margin-left:.3rem}.fb.ok{color:var(--ok)}.fb.err{color:var(--red)}
+.hint{display:inline-block;margin-left:.3rem;color:var(--ink-soft);font-size:.82rem;font-style:italic}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+@media(max-width:560px){.m-grid{grid-template-columns:1fr}}
+.m-col-hd{font-family:'Special Elite',monospace;font-size:.65rem;letter-spacing:.14em;color:var(--ink-soft);text-transform:uppercase;margin-bottom:.4rem}
+.m-item{background:var(--bg-raised);border:1px solid var(--border-dim);border-radius:var(--r);padding:.5rem .8rem;margin-bottom:.4rem;font-size:.88rem;line-height:1.4;color:var(--ink-mid);cursor:pointer;user-select:none;position:relative}
+.m-item:hover{border-color:var(--gold)}
+.m-item.sel{background:var(--gold-pale);border-color:var(--gold);color:var(--ink);font-weight:600}
+.m-item.paired{border-color:var(--gold);color:var(--ink)}
+.m-item.ok{background:var(--ok-pale);border-color:var(--ok);color:var(--ok)}
+.m-item.err{background:var(--red-pale);border-color:var(--red);color:var(--red)}
+.m-tag{display:inline-block;min-width:1.4rem;text-align:center;background:var(--gold);color:#0D1017;border-radius:12px;font-size:.7rem;font-weight:700;padding:0 .4rem;margin-right:.4rem}
+.btns{display:flex;gap:.6rem;margin-top:.9rem;flex-wrap:wrap;align-items:center}
+.btn{border:none;border-radius:8px;padding:.55rem 1.3rem;font-family:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
+.btn-p{background:var(--gold);color:#0D1017}.btn-p:hover{background:var(--gold-lt);color:#0D1017}
+.btn-g{background:transparent;color:var(--ink-mid);border:1px solid var(--border)}
+.score{font-family:'Special Elite',monospace;font-size:.82rem;color:var(--gold)}
+.send-card{background:var(--bg-card);border:1px dashed var(--gold);border-radius:var(--r-lg);padding:1.3rem;text-align:center}
+.send-card p{color:var(--ink-soft);font-size:.9rem;margin-bottom:.8rem}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:.8rem}
+.fc{perspective:900px;cursor:pointer;min-height:170px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.fc-in{position:relative;width:100%;height:100%;min-height:170px;transition:transform .5s;transform-style:preserve-3d}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.fc-f,.fc-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r);padding:.9rem;display:flex;flex-direction:column;justify-content:center;gap:.4rem}
+.fc-f{background:var(--bg-raised);border:1px solid var(--border);align-items:center;text-align:center}
+.fc-f b{font-family:'DM Serif Display',serif;font-weight:400;font-size:1.3rem;color:var(--gold-lt)}
+.fc-f small{font-size:.72rem;color:var(--ink-soft);letter-spacing:.08em}
+.fc-b{background:var(--gold-pale);border:1px solid var(--gold);transform:rotateY(180deg)}
+.fc-b .ua{font-weight:700;color:var(--ink);font-size:.98rem}
+.fc-b .ex{font-size:.84rem;color:var(--ink-mid);font-style:italic;line-height:1.4}
+.fc-b .ex em{color:var(--gold-lt);font-style:normal;font-weight:600}
+.bank{display:flex;flex-wrap:wrap;gap:.4rem;background:var(--gold-pale);border:1px solid var(--border);border-radius:var(--r);padding:.6rem .8rem;margin-bottom:1rem;font-family:'Special Elite',monospace;font-size:.82rem;color:var(--gold-lt)}
+.bank span{background:var(--bg-raised);border:1px solid var(--border);border-radius:14px;padding:.1rem .7rem}
+@media(prefers-reduced-motion:reduce){.fc-in{transition:none}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">Light / Dark</button>
+  <div class="eyebrow">HOMEWORK</div>
+  <h1>Christmas Movie Club</h1>
+  <p>Six expressions from the movies: hit it off · bump into · get carried away · mess things up · end up · make up for</p>
+</header>
+
+<div class="name-bar">
+  <label for="nameInput">Your name:</label>
+  <input id="nameInput" type="text" placeholder="Type your name…" autocomplete="name">
+  <div class="prog"><div class="pbar"><div id="pfill"></div></div><span id="plabel">0 / 3</span></div>
+</div>
+
+<main>
+
+<!-- LEARN CARDS -->
+<section class="ex-card">
+  <div class="ex-hd">Learn the expressions</div>
+  <p class="ex-instr">Tap a card to flip it: English on the front, Ukrainian and an example on the back.</p>
+  <div class="fgrid" id="fgrid"></div>
+</section>
+
+<!-- EX 3 -->
+<section class="ex-card">
+  <div class="ex-hd">Exercise 1 · Match the halves</div>
+  <p class="ex-instr">Click a beginning on the left, then its ending on the right. Click a matched item again to undo it. Then press Check.</p>
+  <div class="m-grid">
+    <div><div class="m-col-hd">Beginning</div><div id="m-left"></div></div>
+    <div><div class="m-col-hd">Ending</div><div id="m-right"></div></div>
+  </div>
+  <div class="btns">
+    <button class="btn btn-p" type="button" onclick="checkM()">Check</button>
+    <button class="btn btn-g" type="button" onclick="resetM()">Reset</button>
+    <span class="score" id="m-score"></span>
+  </div>
+</section>
+
+<!-- EX 2 -->
+<section class="ex-card">
+  <div class="ex-hd">Exercise 2 · Complete the sentences</div>
+  <p class="ex-instr">Choose an expression from the box and write it in the correct form (tense, -ing, to…). Use each one once.</p>
+  <div class="bank" id="bank"></div>
+  <div id="gf-items"></div>
+  <div class="btns">
+    <button class="btn btn-p" type="button" onclick="checkGF()">Check</button>
+    <button class="btn btn-g" type="button" onclick="resetGF()">Reset</button>
+    <span class="score" id="gf-score"></span>
+  </div>
+</section>
+
+<!-- EX 1 -->
+<section class="ex-card">
+  <div class="ex-hd">Exercise 3 · Choose the best expression</div>
+  <p class="ex-instr">Click the correct option for each sentence, then press Check.</p>
+  <div id="mc-items"></div>
+  <div class="btns">
+    <button class="btn btn-p" type="button" onclick="checkMC()">Check</button>
+    <button class="btn btn-g" type="button" onclick="resetMC()">Reset</button>
+    <span class="score" id="mc-score"></span>
+  </div>
+</section>
+
+<section class="send-card">
+  <div class="ex-hd">Send to your teacher</div>
+  <p>Finished? Press the button. Your email app will open with all your answers ready to send.</p>
+  <button class="btn btn-p" type="button" onclick="sendToTeacher()">Send to Teacher</button>
+</section>
+
+</main>
+
+<script>
+const TEACHER_EMAIL='dariia.mlnk@gmail.com';
+const done={ex1:false,ex2:false,ex3:false};
+function updateProgress(){
+  const n=Object.values(done).filter(Boolean).length,t=Object.keys(done).length;
+  document.getElementById('pfill').style.width=(n/t*100)+'%';
+  document.getElementById('plabel').textContent=n+' / '+t;
+}
+function norm(s){return s.toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]+$/,'');}
+
+
+/* ---- learn cards ---- */
+const CARDS=[
+ ['to hit it off','одразу порозумітися, знайти спільну мову','Kate and Tom <em>hit it off</em> the moment they met.'],
+ ['to bump into someone','випадково зустріти когось','I <em>bumped into</em> my old teacher at the Christmas market.'],
+ ['to get carried away','захопитися, перестаратися','I <em>got carried away</em> and bought ten Christmas jumpers.'],
+ ['to mess things up','усе зіпсувати, напартачити','Check the oven now, or you will <em>mess things up</em>.'],
+ ['to end up doing something','зрештою опинитися / в підсумку зробити щось','We planned to stay an hour, but we <em>ended up</em> staying all night.'],
+ ['to make up for something','компенсувати, загладити провину','I\'ll <em>make up for</em> the burnt dinner by cooking breakfast.']
+];
+(function(){
+  const g=document.getElementById('fgrid');
+  CARDS.forEach(c=>{
+    const b=document.createElement('button');b.type='button';b.className='fc';
+    b.innerHTML='<div class="fc-in"><div class="fc-f"><b>'+c[0]+'</b><small>TAP TO FLIP</small></div><div class="fc-b"><div class="ua">'+c[1]+'</div><div class="ex">'+c[2]+'</div></div></div>';
+    b.onclick=()=>b.classList.toggle('flip');
+    g.appendChild(b);
+  });
+  const bank=document.getElementById('bank');
+  ['make up for','hit it off','mess things up','bump into','end up','get carried away'].forEach(w=>{const s=document.createElement('span');s.textContent=w;bank.appendChild(s);});
+})();
+
+/* theme */
+document.getElementById('themeBtn').onclick=function(){
+  const r=document.documentElement;
+  const dark=r.dataset.theme?r.dataset.theme==='dark':!matchMedia('(prefers-color-scheme: light)').matches;
+  r.dataset.theme=dark?'light':'dark';
+};
+
+/* ---- EX 1: multiple choice (correct answer positions vary: B C A C A B) ---- */
+const MC=[
+ {q:'Sam and Lily met at a Christmas party and ___ immediately. They were still talking at 2 a.m.',o:['made up for it','hit it off','messed things up'],a:1},
+ {q:'I was only going to buy one present, but I ___ and came home with six bags.',o:['hit it off','bumped into someone','got carried away'],a:2},
+ {q:'Guess who I ___ in the supermarket yesterday? My old English teacher!',o:['bumped into','ended up','got carried away'],a:0},
+ {q:'He forgot her birthday, so he booked a surprise weekend away to ___ it.',o:['hit it off with','bump into','make up for'],a:2},
+ {q:'We planned a quiet night in, but we ___ dancing in a club until 3 a.m.',o:['ended up','bumped into','hit it off'],a:0},
+ {q:'She tried to cook Christmas dinner, but she completely ___ and burned the turkey.',o:['got carried away','messed things up','made up for it'],a:1}
+];
+const mcPick=Array(MC.length).fill(null);
+const L='ABC';
+(function buildMC(){
+  const box=document.getElementById('mc-items');
+  MC.forEach((it,i)=>{
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML='<div class="q-text">'+(i+1)+' · '+it.q+'</div><div class="opts" id="mco'+i+'"></div><span class="fb" id="mcf'+i+'"></span>';
+    box.appendChild(d);
+    const o=d.querySelector('.opts');
+    it.o.forEach((t,j)=>{
+      const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=L[j]+') '+t;
+      b.onclick=()=>{mcPick[i]=j;[...o.children].forEach((x,k)=>x.classList.toggle('sel',k===j));};
+      o.appendChild(b);
+    });
+  });
+})();
+function checkMC(){
+  let s=0;
+  MC.forEach((it,i)=>{
+    const o=document.getElementById('mco'+i).children,fb=document.getElementById('mcf'+i);
+    [...o].forEach(x=>x.classList.remove('sel','ok','err'));
+    if(mcPick[i]===null){fb.textContent='';return;}
+    if(mcPick[i]===it.a){o[it.a].classList.add('ok');fb.textContent='✓';fb.className='fb ok';s++;}
+    else{o[mcPick[i]].classList.add('err');o[it.a].classList.add('ok');fb.textContent='✗ '+L[it.a]+') '+it.o[it.a];fb.className='fb err';}
+  });
+  document.getElementById('mc-score').textContent='Score: '+s+' / '+MC.length;
+  done.ex1=true;updateProgress();
+}
+function resetMC(){
+  mcPick.fill(null);
+  MC.forEach((it,i)=>{[...document.getElementById('mco'+i).children].forEach(x=>x.classList.remove('sel','ok','err'));const f=document.getElementById('mcf'+i);f.textContent='';});
+  document.getElementById('mc-score').textContent='';done.ex1=false;updateProgress();
+}
+
+/* ---- EX 2: gap fill ---- */
+const GF=[
+ {a:'In Home Alone, the family ',b:' leaving Kevin at home because nobody counted the kids.',h:'(end up)',ans:['ended up','ended up leaving']},
+ {a:'My cousin and her boyfriend ',b:' the first time they met. They talked all night.',h:'(hit it off)',ans:['hit it off','really hit it off']},
+ {a:'Please don\'t ',b:' at the Christmas market. We only need three kinds of biscuits!',h:'(get carried away)',ans:['get carried away','get too carried away']},
+ {a:'Last year I ',b:' my ex at the airport. It was so awkward.',h:'(bump into)',ans:['bumped into']},
+ {a:'He ',b:' with his boss by arriving late three times in one week.',h:'(mess things up)',ans:['messed things up','messed it up','messed up']},
+ {a:'I\'ll cook dinner tonight to ',b:' forgetting our anniversary.',h:'(make up for)',ans:['make up for']}
+];
+(function buildGF(){
+  const box=document.getElementById('gf-items');
+  GF.forEach((it,i)=>{
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML=(i+1)+' · '+it.a+'<input class="gf-in" id="gf'+i+'" placeholder="…" autocomplete="off" autocapitalize="off" spellcheck="false">'+it.b+'<span class="fb" id="gff'+i+'"></span>';
+    box.appendChild(d);
+  });
+})();
+function checkGF(){
+  let s=0;
+  GF.forEach((it,i)=>{
+    const inp=document.getElementById('gf'+i),fb=document.getElementById('gff'+i),v=norm(inp.value);
+    inp.classList.remove('ok','err');
+    if(!v){fb.textContent='';return;}
+    const ok=it.ans.map(norm).includes(v);
+    inp.classList.add(ok?'ok':'err');
+    fb.textContent=ok?'✓':'✗ '+it.ans[0];fb.className='fb '+(ok?'ok':'err');
+    if(ok)s++;
+  });
+  document.getElementById('gf-score').textContent='Score: '+s+' / '+GF.length;
+  done.ex2=true;updateProgress();
+}
+function resetGF(){
+  GF.forEach((it,i)=>{const inp=document.getElementById('gf'+i);inp.value='';inp.classList.remove('ok','err');document.getElementById('gff'+i).textContent='';});
+  document.getElementById('gf-score').textContent='';done.ex2=false;updateProgress();
+}
+
+/* ---- EX 3: match halves ---- */
+const MH=[
+ {l:'I wasn\'t planning to see anyone, but I',r:'bumped into my neighbour on the way home.'},
+ {l:'She promised herself she\'d spend £50, but she',r:'got carried away and spent £200.'},
+ {l:'He wanted to impress her, but he',r:'messed things up by using the wrong name.'},
+ {l:'We booked a small restaurant, but we',r:'ended up eating at home.'},
+ {l:'To make up for missing her birthday, he',r:'bought her flowers and cooked dinner.'},
+ {l:'The two strangers',r:'hit it off and talked for hours.'}
+];
+const rOrder=[3,0,5,1,4,2]; // display order of right column (indexes into MH)
+const pairs={};      // left idx -> right idx
+let selL=null,selR=null;
+(function buildM(){
+  const lb=document.getElementById('m-left'),rb=document.getElementById('m-right');
+  MH.forEach((it,i)=>{const d=document.createElement('div');d.className='m-item';d.id='ml'+i;d.textContent=it.l;d.onclick=()=>pickL(i);lb.appendChild(d);});
+  rOrder.forEach(ri=>{const d=document.createElement('div');d.className='m-item';d.id='mr'+ri;d.textContent=MH[ri].r;d.onclick=()=>pickR(ri);rb.appendChild(d);});
+})();
+function refreshM(){
+  MH.forEach((_,i)=>{
+    const l=document.getElementById('ml'+i),r=document.getElementById('mr'+i);
+    l.classList.remove('sel','paired','ok','err');r.classList.remove('sel','paired','ok','err');
+    [l,r].forEach(e=>{const t=e.querySelector('.m-tag');if(t)t.remove();});
+  });
+  Object.keys(pairs).forEach(k=>{
+    const n=+k+1;
+    [document.getElementById('ml'+k),document.getElementById('mr'+pairs[k])].forEach(e=>{
+      e.classList.add('paired');
+      const t=document.createElement('span');t.className='m-tag';t.textContent=n;e.prepend(t);
+    });
+  });
+  if(selL!==null)document.getElementById('ml'+selL).classList.add('sel');
+  if(selR!==null)document.getElementById('mr'+selR).classList.add('sel');
+}
+function tryPair(){
+  if(selL!==null&&selR!==null){
+    Object.keys(pairs).forEach(k=>{if(pairs[k]===selR)delete pairs[k];});
+    pairs[selL]=selR;selL=null;selR=null;
+  }
+  refreshM();document.getElementById('m-score').textContent='';
+}
+function pickL(i){
+  if(i in pairs){delete pairs[i];refreshM();return;}
+  selL=(selL===i)?null:i;tryPair();
+}
+function pickR(ri){
+  const k=Object.keys(pairs).find(k=>pairs[k]===ri);
+  if(k!==undefined){delete pairs[k];refreshM();return;}
+  selR=(selR===ri)?null:ri;tryPair();
+}
+function checkM(){
+  let s=0;
+  refreshM();
+  Object.keys(pairs).forEach(k=>{
+    const ok=pairs[k]===+k,cls=ok?'ok':'err';
+    document.getElementById('ml'+k).classList.add(cls);
+    document.getElementById('mr'+pairs[k]).classList.add(cls);
+    if(ok)s++;
+  });
+  document.getElementById('m-score').textContent='Score: '+s+' / '+MH.length;
+  done.ex3=true;updateProgress();
+}
+function resetM(){
+  Object.keys(pairs).forEach(k=>delete pairs[k]);selL=null;selR=null;refreshM();
+  document.getElementById('m-score').textContent='';done.ex3=false;updateProgress();
+}
+
+/* ---- send ---- */
+function sendToTeacher(){
+  const name=document.getElementById('nameInput').value.trim()||'Anonymous';
+  let t='Student: '+name+'\n\n';
+  t+='EXERCISE 1 · Match the halves\n';
+  MH.forEach((it,i)=>{
+    const p=pairs[i];
+    t+=(i+1)+'. '+it.l+' → '+(p===undefined?'(no answer)':MH[p].r+(p===i?'  ✓':'  ✗'))+'\n';
+  });
+  t+='\nEXERCISE 2 · Gap-fill\n';
+  GF.forEach((it,i)=>{
+    const v=document.getElementById('gf'+i).value.trim();
+    const ok=it.ans.map(norm).includes(norm(v));
+    t+=(i+1)+'. '+(v||'(no answer)')+(v?(ok?'  ✓':'  ✗ (e.g. '+it.ans[0]+')'):'')+'\n';
+  });
+  t+='\nEXERCISE 3 · Multiple choice\n';
+  MC.forEach((it,i)=>{
+    const p=mcPick[i];
+    t+=(i+1)+'. '+(p===null?'(no answer)':L[p]+') '+it.o[p]+(p===it.a?'  ✓':'  ✗ (correct: '+it.o[it.a]+')'))+'\n';
+  });
+  const subject=encodeURIComponent('Homework – '+name+' – Christmas Movie Club');
+  const body=encodeURIComponent(t);
+  window.location.href='mailto:'+TEACHER_EMAIL+'?subject='+subject+'&body='+body;
+}
+</script>
+</body>
+</html>
