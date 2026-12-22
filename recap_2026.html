@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My 2026 Recap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Caveat+Brush&family=Lexend:wght@400;500;600&display=swap">
+<style>
+/* VOICE: personal, cosy scrapbook. IDEA: a polaroid wall of the year, like an Instagram story recap.
+   PICTURE: the 9:16 collage itself, drawn live on a canvas, tap a polaroid to add a photo. COLOUR: warm charcoal + beige watercolour, polaroid white, gold speckles.
+   TYPE: Caveat Brush (title) + Caveat (labels) + Lexend (instructions). LAYOUT: collage first, then month list with captions, then send buttons. */
+:root{color-scheme:dark;--bg:#2B2725;--card:#35302D;--ink:#F3EFE6;--muted:#BDB3A4;--line:#4A433E;--beige:#D9CDAA;--gold:#E8C66A;--ok:#8FD19E}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Lexend",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:18px}
+h1{font-family:"Caveat Brush",cursive;font-weight:400;font-size:clamp(2.6rem,10vw,3.4rem);line-height:1;margin:0;text-align:center}
+h2{font-family:"Caveat",cursive;font-size:2rem;margin:0;line-height:1}
+.intro{color:var(--muted);text-align:center}
+.steps{display:grid;gap:6px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:.95rem}
+.steps b{color:var(--gold)}
+.stage{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:9/16;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+canvas#c{width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
+.hint{text-align:center;font-size:.85rem;color:var(--muted)}
+.months{display:grid;gap:8px}
+.m{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.m .th{width:56px;height:56px;border-radius:8px;border:2px solid #F1EFE9;background:#3A3330 center/cover no-repeat;display:grid;place-items:center;color:var(--muted);font-size:1.4rem;cursor:pointer;padding:0}
+.m .r{display:grid;gap:4px}
+.m .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.m .top b{font-family:"Caveat",cursive;font-size:1.5rem;line-height:1}
+.m .top button{background:none;border:none;color:var(--muted);font:inherit;font-size:.8rem;text-decoration:underline;cursor:pointer;padding:4px}
+.m input[type=text]{font:inherit;font-size:16px;width:100%;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:#2B2725;color:var(--ink)}
+.row{display:grid;gap:6px}
+.row label{font-weight:600}
+.row input{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.btns{display:grid;gap:10px}
+.btn{border:none;border-radius:999px;padding:13px 18px;font:inherit;font-weight:600;min-height:48px;cursor:pointer;background:var(--beige);color:#2B2725}
+.btn.gold{background:var(--gold)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.msg{text-align:center;font-size:.92rem;color:var(--ok);min-height:1.3em}
+.note{font-size:.82rem;color:var(--muted);text-align:center}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>My 2026 Recap 📸</h1>
+  <p class="intro">Make a polaroid wall of your year!</p>
+  <div class="steps">
+    <span><b>1.</b> Tap a polaroid and choose one photo for each month. Tap it again to change the photo.</span>
+    <span><b>2.</b> Write your name.</span>
+    <span><b>3.</b> Press <b>Send to my teacher</b>.</span>
+  </div>
+
+  <div class="stage"><canvas id="c" width="1080" height="1920" aria-label="Your 2026 recap collage. Tap a month to add a photo."></canvas></div>
+  <p class="hint">Tap a polaroid to add or change the photo · <button type="button" id="clear" style="background:none;border:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:4px">remove all photos</button></p>
+  <input type="file" id="file" accept="image/*" hidden>
+
+  <div class="row"><label for="nm">Your name</label><input id="nm" type="text" placeholder="Write your name" autocomplete="given-name"></div>
+
+
+  <div class="btns">
+    <button class="btn gold" type="button" id="share">📤 Send to my teacher</button>
+    <button class="btn" type="button" id="save">⬇️ Save the picture</button>
+  </div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <p class="note">🔒 Your photos stay on your phone. Nothing is uploaded until you send it yourself.<br>No share button on your device? Save the picture, then send it to your teacher on Telegram or by email: dariia.mlnk@gmail.com</p>
+</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const cv = $("c"), ctx = cv.getContext("2d");
+  const W = 1080, H = 1920, PW = 270, IN = 18, PH = 234, STRIP = 70, PHT = IN + PH + STRIP;
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const POS = [[60, 70, -4], [390, 60, 2], [110, 430, 3], [420, 445, -2], [740, 440, 4], [120, 820, -3], [430, 800, 2], [750, 815, -2], [330, 1180, -4], [680, 1190, 3], [400, 1560, 2], [720, 1545, -3]];
+  const photos = Array(12).fill(null);
+  try { const s = JSON.parse(localStorage.getItem("recap2026") || "{}"); if (s.name) $("nm").value = s.name; } catch (e) {}
+  const store = () => { try { localStorage.setItem("recap2026", JSON.stringify({ name: $("nm").value })); } catch (e) {} };
+
+  // fixed speckles
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const SPECK = Array.from({ length: 260 }, () => [180 + rnd() * 760, 350 + rnd() * 1250, 1 + rnd() * 3.5, .25 + rnd() * .6]);
+  const BLOBS = [[540, 900, 430], [380, 700, 300], [700, 1050, 330], [560, 1300, 300], [300, 1100, 250], [800, 700, 240], [480, 520, 220]];
+
+  function bg() {
+    ctx.fillStyle = "#3A3532"; ctx.fillRect(0, 0, W, H);
+    BLOBS.forEach(([x, y, r]) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(217,205,170,.8)"); g.addColorStop(.65, "rgba(200,188,150,.5)"); g.addColorStop(1, "rgba(200,188,150,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); });
+    SPECK.forEach(([x, y, r, a]) => { ctx.fillStyle = `rgba(240,214,140,${a})`; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); });
+  }
+  function camera() {
+    ctx.save(); ctx.translate(800, 80); ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(40, 40, 180, 120, 22) : ctx.rect(40, 40, 180, 120); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(80, 40); ctx.lineTo(95, 18); ctx.lineTo(150, 18); ctx.lineTo(165, 40); ctx.stroke();
+    ctx.beginPath(); ctx.arc(130, 100, 40, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(130, 100, 24, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(220, 120); ctx.bezierCurveTo(260, 200, 140, 230, 170, 290); ctx.bezierCurveTo(190, 330, 250, 300, 220, 270); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(30, 60); ctx.lineTo(-40, 20); ctx.lineTo(-10, 80); ctx.lineTo(-60, 110); ctx.lineTo(0, 130); ctx.lineTo(-20, 190); ctx.lineTo(40, 150); ctx.stroke();
+    ctx.restore();
+  }
+  function polaroid(i) {
+    const [x, y, r] = POS[i];
+    ctx.save(); ctx.translate(x + PW / 2, y + PHT / 2); ctx.rotate(r * Math.PI / 180); ctx.translate(-PW / 2, -PHT / 2);
+    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+    ctx.fillStyle = "#F1EFE9"; ctx.fillRect(0, 0, PW, PHT);
+    ctx.shadowColor = "transparent";
+    const p = photos[i];
+    if (p) {
+      const s = Math.min(p.width, p.height), sx = (p.width - s) / 2, sy = (p.height - s) / 2;
+      ctx.drawImage(p, sx, sy, s, s, IN, IN, PH, PH);
+    } else {
+      ctx.fillStyle = "#3A3532"; ctx.fillRect(IN, IN, PH, PH);
+      ctx.fillStyle = "rgba(241,239,233,.35)"; ctx.font = "300 90px Lexend, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("+", PW / 2, IN + PH / 2 - 8);
+      ctx.font = "500 22px Lexend, sans-serif"; ctx.fillText("tap to add", PW / 2, IN + PH / 2 + 50);
+    }
+    ctx.fillStyle = "#1E1A18"; ctx.font = "700 46px Caveat, cursive"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(MONTHS[i], PW / 2, IN + PH + STRIP / 2 + 2);
+    ctx.restore();
+  }
+  function title() {
+    const g = ctx.createRadialGradient(200, 1700, 10, 200, 1700, 190); g.addColorStop(0, "rgba(255,255,255,.22)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(200, 1700, 190, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.font = "120px 'Caveat Brush', cursive"; ctx.fillText("2026", 200, 1665);
+    ctx.font = "140px 'Caveat Brush', cursive"; ctx.fillText("Recap", 205, 1800);
+    const nm = $("nm").value.trim();
+    if (nm) { ctx.font = "600 44px Caveat, cursive"; ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillText("by " + nm, 205, 1865); }
+  }
+  function draw() { bg(); camera(); for (let i = 0; i < 12; i++) polaroid(i); title(); }
+
+  // tap on canvas → which polaroid?
+  let target = 0;
+  cv.addEventListener("click", e => {
+    const b = cv.getBoundingClientRect(), px = (e.clientX - b.left) * W / b.width, py = (e.clientY - b.top) * H / b.height;
+    for (let i = 11; i >= 0; i--) {
+      const [x, y, r] = POS[i], cx = x + PW / 2, cy = y + PHT / 2, a = -r * Math.PI / 180;
+      const dx = px - cx, dy = py - cy, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+      if (Math.abs(lx) <= PW / 2 && Math.abs(ly) <= PHT / 2) { pickFor(i); return; }
+    }
+  });
+  function pickFor(i) { target = i; $("file").value = ""; $("file").click(); }
+  $("file").addEventListener("change", () => {
+    const f = $("file").files[0]; if (!f) return;
+    const url = URL.createObjectURL(f), img = new Image();
+    img.onload = () => {
+      const max = 700, k = Math.min(1, max / Math.min(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      photos[target] = c; URL.revokeObjectURL(url);
+      draw(); say(`✓ Photo added to ${MONTHS[target]}!`);
+    };
+    img.onerror = () => say("Sorry, this photo can't be opened. Try another one (JPG or PNG).", true);
+    img.src = url;
+  });
+
+  $("nm").addEventListener("input", () => { store(); draw(); });
+  $("clear").addEventListener("click", () => { photos.fill(null); draw(); say("All photos removed."); });
+
+  const say = (t, bad) => { $("msg").textContent = t; $("msg").style.color = bad ? "#F08A7E" : ""; };
+  const name = () => $("nm").value.trim() || "Student";
+  const blob = () => new Promise(res => cv.toBlob(res, "image/jpeg", .9));
+  const fileName = () => `2026-recap-${name().toLowerCase().replace(/[^a-z0-9]+/g, "-")}.jpg`;
+  async function download() {
+    const b = await blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fileName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    say("⬇️ Saved! Now send the picture to your teacher on Telegram or by email.");
+  }
+  $("save").addEventListener("click", () => { draw(); download().catch(() => say("Couldn't save. Take a screenshot of your collage instead.", true)); });
+  $("share").addEventListener("click", async () => {
+    if (!photos.some(Boolean)) { say("Add at least one photo first! 📷", true); return; }
+    draw();
+    try {
+      const f = new File([await blob()], fileName(), { type: "image/jpeg" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "My 2026 Recap", text: "My 2026 Recap · " + name() }); say("📤 Sent! Thank you 🎉"); }
+      else { await download(); say("Your device can't share directly, so the picture was saved. Send it to your teacher on Telegram or by email (dariia.mlnk@gmail.com)."); }
+    } catch (e) { if (e && e.name === "AbortError") say("Sharing cancelled."); else { download().catch(() => say("Please take a screenshot of your collage and send it to your teacher.", true)); } }
+  });
+
+  draw();
+  if (document.fonts) Promise.all([document.fonts.load("700 46px Caveat"), document.fonts.load("120px 'Caveat Brush'")]).then(draw).catch(() => {});
+}
+</script>
+</body>
+</html>
